@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Модуль 3. Данные и корпус</title>
+  <style>
+    @page { size: A4; margin: 18mm; }
+    body { font-family: "Times New Roman", Times, serif; color: #000000; line-height: 1.35; }
+    h1, h2, h3 { font-family: "Times New Roman", Times, serif; color: #000000; }
+    h1 { font-size: 22pt; margin: 0 0 12px; }
+    h2 { font-size: 16pt; margin: 20px 0 8px; border-bottom: 1px solid #000000; padding-bottom: 4px; }
+    h3 { font-size: 12.5pt; margin: 13px 0 6px; }
+    p { margin: 7px 0; text-align: justify; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 9.4pt; }
+    th, td { border: 1px solid #000000; padding: 5px 6px; vertical-align: top; background: #ffffff; }
+    th { font-weight: 700; text-align: center; }
+    a { color: #000000; text-decoration: none; }
+    .meta { margin: 12px 0 18px; }
+    .page-break { page-break-before: always; }
+  </style>
+</head>
+<body>
+  <h1>Модульное задание 3</h1>
+  <div class="meta">
+    <p><strong>Дисциплина:</strong> Разработка интеллектуальных приложений</p>
+    <p><strong>Неделя:</strong> 3. <strong>Модуль:</strong> Данные и корпус</p>
+    <p><strong>Тема прототипа:</strong> интеллектуальная система предиктивного обслуживания промышленного оборудования</p>
+    <p><strong>Датасет:</strong> AI4I 2020 Predictive Maintenance Dataset, файл <code>ai4i2020.csv</code>.</p>
+  </div>
+
+  <h2>Часть 1. Паспорт датасета</h2>
+  <table>
+    <tr><th>Пункт</th><th>Описание</th></tr>
+    <tr><td>Название</td><td>AI4I 2020 Predictive Maintenance Dataset.</td></tr>
+    <tr><td>Источник</td><td>Базовый источник - UCI Machine Learning Repository; рабочая копия CSV взята из Kaggle dataset <code>stephanmatzka/predictive-maintenance-dataset-ai4i-2020</code>.</td></tr>
+    <tr><td>Лицензия</td><td>UCI указывает Creative Commons Attribution 4.0 International (CC BY 4.0), что требует указания источника при использовании данных [1].</td></tr>
+    <tr><td>Назначение</td><td>Бинарная классификация отказа оборудования: целевой признак <code>Machine failure</code>.</td></tr>
+    <tr><td>Объем</td><td>10000 строк, 14 колонок. Отказы: 339 строк, 3.39%; нормальные состояния: 9661 строк, 96.61%.</td></tr>
+    <tr><td>Поля</td><td>Идентификаторы: <code>UDI</code>, <code>Product ID</code>. Признаки: <code>Type</code>, температуры, скорость вращения, torque, tool wear. Цель: <code>Machine failure</code>. Типы отказа: <code>TWF</code>, <code>HDF</code>, <code>PWF</code>, <code>OSF</code>, <code>RNF</code>.</td></tr>
+    <tr><td>Пропуски</td><td>В локальной копии CSV пропусков не обнаружено: 0 пустых значений во всех 14 колонках.</td></tr>
+    <tr><td>Баланс типов отказов</td><td><code>TWF</code> - 46, <code>HDF</code> - 115, <code>PWF</code> - 95, <code>OSF</code> - 98, <code>RNF</code> - 19.</td></tr>
+  </table>
+
+  <h3>Возможная утечка целевого признака</h3>
+  <p>Для задачи предсказания <code>Machine failure</code> нельзя использовать признаки <code>TWF</code>, <code>HDF</code>, <code>PWF</code>, <code>OSF</code>, <code>RNF</code>, потому что это метки типов отказа и они становятся известны после факта отказа или вместе с целевым событием. Также нельзя использовать сам <code>Machine failure</code> как входной признак. <code>UDI</code> и <code>Product ID</code> следует исключить из признаков: <code>UDI</code> является порядковым идентификатором, а <code>Product ID</code> является высококардинальным идентификатором изделия и частично дублирует тип продукта.</p>
+
+  <h3>Split</h3>
+  <p>Предлагаемый split сохранен в <code>data_split_plan.csv</code>. Он стратифицирован по <code>Machine failure</code>, seed = 42: train - 7000 строк и 237 отказов; validation - 1500 строк и 51 отказ; test - 1500 строк и 51 отказ. Для реального промышленного внедрения предпочтительнее temporal split или split по оборудованию, но в AI4I нет реального идентификатора машины и временной метки.</p>
+
+  <div class="page-break"></div>
+  <h2>Часть 2. Качество данных и data leakage</h2>
+  <p>Качество данных в прикладной ИИ-системе определяет не только точность модели, но и пригодность результата к использованию. В промышленном предиктивном обслуживании ошибка данных может привести к ложной тревоге, лишней остановке оборудования или, наоборот, к пропущенному отказу. Поэтому анализ датасета должен начинаться до выбора модели: нужно понять источник, лицензию, назначение, схему колонок, пропуски, баланс классов, возможную утечку целевого признака и корректный split.</p>
+
+  <p>В литературе для такой документации используется идея datasheets for datasets. Gebru et al. предлагают описывать мотивацию создания датасета, состав, процесс сбора, preprocessing, применение и ограничения [4]. Это важно, потому что одна и та же таблица может быть корректной для учебного прототипа, но недостаточной для промышленного решения. AI4I 2020 является синтетическим датасетом, который отражает реалистичные сценарии предиктивного обслуживания, но он не является реальным потоком датчиков конкретного завода. Поэтому результаты на нем нельзя напрямую переносить на промышленный объект без внешней проверки.</p>
+
+  <p>Отдельная проблема - data leakage, то есть попадание в обучающие признаки информации, которая не будет доступна в момент реального предсказания. Kaufman et al. описывают leakage как одну из причин завышенных результатов в data mining [5]. Kapoor и Narayanan показывают, что leakage может разрушать воспроизводимость ML-исследований, особенно когда preprocessing или признаки не соответствуют реальному моменту предсказания [6]. В прикладной системе это опаснее, чем просто ошибка в отчете: модель хорошо выглядит на тесте, но не работает в эксплуатации.</p>
+
+  <p>В датасете AI4I 2020 leakage виден на уровне схемы колонок. Для задачи <code>Machine failure</code> нельзя использовать <code>TWF</code>, <code>HDF</code>, <code>PWF</code>, <code>OSF</code>, <code>RNF</code> как входные признаки, потому что это метки типов отказа. Если добавить их в модель, качество будет искусственно высоким: модель фактически увидит информацию о причине отказа. Такие поля можно использовать как отдельные целевые переменные для диагностики типа отказа, но не как признаки для бинарного предсказания <code>Machine failure</code>.</p>
+
+  <p>Другой источник риска - идентификаторы. Поля <code>UDI</code> и <code>Product ID</code> не должны быть обычными признаками модели. <code>UDI</code> является порядковым номером строки, а <code>Product ID</code> содержит серийный идентификатор изделия. На учебном split модель может случайно выучить связь идентификатора с целевым событием, но в реальной эксплуатации новые идентификаторы не будут иметь такой же структуры. Поэтому безопасный feature set должен включать физически интерпретируемые признаки: тип продукта, температуры, скорость вращения, torque и tool wear.</p>
+
+  <p>Качество данных также связано с пропусками и дисбалансом классов. В локальной копии AI4I пропусков нет, что упрощает учебный прототип. Но дисбаланс существенный: отказов 339 из 10000 строк. Accuracy в такой задаче вводит в заблуждение, потому что модель, всегда предсказывающая норму, будет иметь высокую accuracy и нулевую пользу для отказов. Поэтому метрики должны быть ориентированы на редкий класс: precision, recall, F1-score, PR-AUC и confusion matrix.</p>
+
+  <p>Правильный split снижает риск переоценки качества. Для текущего прототипа используется стратифицированный split 70/15/15 по <code>Machine failure</code>, чтобы во всех частях были представлены отказы. Однако для реального оборудования random split может быть недостаточен. Если строки являются временным рядом, лучше использовать temporal split: прошлые данные для обучения, будущие для теста. Если есть несколько машин, лучше разделять по оборудованию, чтобы модель не видела почти одинаковые режимы одной машины и в train, и в test. Sculley et al. связывают такие скрытые зависимости с техническим долгом ML-систем: качество модели зависит не только от алгоритма, но и от данных, pipeline и границ использования [7].</p>
+
+  <p>Практический вывод для прототипа: паспорт датасета должен стать обязательной частью проекта. В нем фиксируются источник, лицензия, объем, пропуски, целевая переменная, запрещенные признаки, split и ограничения. Это снижает риск leakage, делает результаты воспроизводимыми и помогает отличить учебную демонстрацию от модели, готовой к промышленной эксплуатации.</p>
+
+  <h2>Источники</h2>
+  <ol>
+    <li>UCI Machine Learning Repository. AI4I 2020 Predictive Maintenance Dataset. <a href="https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset">https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset</a></li>
+    <li>Kaggle. Predictive Maintenance Dataset (AI4I 2020). <a href="https://www.kaggle.com/datasets/stephanmatzka/predictive-maintenance-dataset-ai4i-2020">https://www.kaggle.com/datasets/stephanmatzka/predictive-maintenance-dataset-ai4i-2020</a></li>
+    <li>S. Matzka. Explainable Artificial Intelligence for Predictive Maintenance Applications. AI4I 2020. <a href="https://storage.googleapis.com/kaggle-forum-message-attachments/2301251/19249/Explainable_Artificial_Intelligence_for_Predictive_Maintenance_Applications.pdf">PDF</a></li>
+    <li>T. Gebru et al. Datasheets for Datasets. <a href="https://arxiv.org/abs/1803.09010">https://arxiv.org/abs/1803.09010</a></li>
+    <li>S. Kaufman, S. Rosset, C. Perlich. Leakage in Data Mining. <a href="https://www.cs.umb.edu/~ding/history/470_670_fall_2011/papers/cs670_Tran_PreferredPaper_LeakingInDataMining.pdf">PDF</a></li>
+    <li>S. Kapoor, A. Narayanan. Leakage and the Reproducibility Crisis in ML-based Science. <a href="https://doi.org/10.1016/j.patter.2023.100804">https://doi.org/10.1016/j.patter.2023.100804</a></li>
+    <li>D. Sculley et al. Hidden Technical Debt in Machine Learning Systems. <a href="https://proceedings.neurips.cc/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf">PDF</a></li>
+  </ol>
+</body>
+</html>

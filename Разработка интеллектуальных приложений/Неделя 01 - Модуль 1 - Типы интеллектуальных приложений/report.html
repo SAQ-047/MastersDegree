@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Модуль 1. Типы интеллектуальных приложений</title>
+  <style>
+    @page { size: A4; margin: 18mm; }
+    body { font-family: "Times New Roman", Times, serif; color: #000000; line-height: 1.35; }
+    h1, h2, h3 { font-family: "Times New Roman", Times, serif; color: #000000; }
+    h1 { font-size: 24pt; margin: 0 0 12px; }
+    h2 { font-size: 16pt; margin: 22px 0 8px; border-bottom: 1px solid #000000; padding-bottom: 4px; }
+    h3 { font-size: 12.5pt; margin: 14px 0 6px; }
+    p { margin: 7px 0; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 9.3pt; }
+    th, td { border: 1px solid #000000; padding: 5px 6px; vertical-align: top; background: #ffffff; }
+    th { background: #ffffff; font-weight: 700; }
+    .meta { margin: 14px 0 22px; }
+    .scheme { margin: 10px 0 16px; }
+    .scheme img { width: 100%; height: auto; border: 1px solid #000000; }
+    .flow-table { font-family: "Times New Roman", Times, serif; font-size: 9pt; }
+    .flow-table td { text-align: center; vertical-align: middle; border: 1px solid #000000; padding: 7px 5px; background: #ffffff; }
+    .flow-table .input, .flow-table .core, .flow-table .out { background: #ffffff; }
+    .flow-table .arrow { border: none; background: #ffffff; font-weight: 700; color: #000000; width: 22px; }
+    .small { font-size: 9.5pt; color: #000000; }
+    .page-break { page-break-before: always; }
+    a { color: #000000; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <h1>Модульное задание 1</h1>
+  <div class="meta">
+    <p><strong>Дисциплина:</strong> Разработка интеллектуальных приложений</p>
+    <p><strong>Неделя:</strong> 1. <strong>Модуль:</strong> Типы интеллектуальных приложений</p>
+    <p><strong>Тема прототипа:</strong> интеллектуальная система предиктивного обслуживания промышленного оборудования</p>
+    <p><strong>Состав работы:</strong> практическая карта будущего прототипа, СРС-обзор 5 промышленных интеллектуальных приложений и исходный Kaggle CSV для прототипа.</p>
+  </div>
+
+  <h2>Часть 1. Практическая работа</h2>
+  <h3>Карта будущего прототипа</h3>
+  <table>
+    <tr>
+      <th>Пункт</th>
+      <th>Описание</th>
+    </tr>
+    <tr>
+      <td>Тип</td>
+      <td>Интеллектуальное приложение типа прогноз + классификация. Прогноз нужен для оценки вероятности отказа оборудования, классификация - для определения статуса: нормальная работа / риск отказа.</td>
+    </tr>
+    <tr>
+      <td>Пользователь</td>
+      <td>Инженер по эксплуатации, специалист по надежности или диспетчер промышленного объекта, которому нужно заранее увидеть риск отказа и спланировать обслуживание.</td>
+    </tr>
+    <tr>
+      <td>Вход</td>
+      <td>CSV-данные из Kaggle AI4I 2020 Predictive Maintenance Dataset: тип продукта, температура воздуха, температура процесса, скорость вращения, крутящий момент, износ инструмента, целевой признак Machine failure и метки типов отказа.</td>
+    </tr>
+    <tr>
+      <td>Выход</td>
+      <td>Вероятность отказа, класс состояния оборудования, возможный тип отказа, список наиболее важных факторов и рекомендация: продолжить работу, проверить режим, заменить инструмент или назначить внеплановое обслуживание.</td>
+    </tr>
+    <tr>
+      <td>Метрика успеха</td>
+      <td>F1-score не ниже 0.80 для класса "отказ" при контроле precision, чтобы не перегружать инженеров ложными тревогами.</td>
+    </tr>
+    <tr>
+      <td>Риск</td>
+      <td>Редкие отказы создают дисбаланс классов, поэтому модель может пропускать реальные аварийные ситуации или давать слишком много ложных тревог. Снижение риска: использовать стратифицированную проверку, precision/recall/F1, пороги тревоги и human-in-the-loop перед остановкой оборудования.</td>
+    </tr>
+  </table>
+
+  <h3>Схема прототипа</h3>
+  <div class="scheme">
+    <table style="width:100%; border-collapse:collapse; font-family:'Times New Roman', Times, serif; font-size:9pt;">
+      <tr>
+        <td style="border:1px solid #000000; background:#ffffff; text-align:center; padding:7px; width:16%;">Kaggle CSV<br>ai4i2020</td>
+        <td style="border:0; text-align:center; width:4%;">→</td>
+        <td style="border:1px solid #000000; background:#ffffff; text-align:center; padding:7px; width:21%;">Очистка<br>и кодирование</td>
+        <td style="border:0; text-align:center; width:4%;">→</td>
+        <td rowspan="2" style="border:1px solid #000000; background:#ffffff; text-align:center; padding:7px; width:25%;">Модель<br><strong>прогноз отказа</strong></td>
+        <td rowspan="2" style="border:0; text-align:center; width:4%;">→</td>
+        <td rowspan="2" style="border:1px solid #000000; background:#ffffff; text-align:center; padding:7px; width:16%;">Отчет<br>риск<br>факторы<br>ремонт</td>
+      </tr>
+      <tr>
+        <td style="border:1px solid #000000; background:#ffffff; text-align:center; padding:7px;">Датчики<br>и режим работы</td>
+        <td style="border:0; text-align:center;">→</td>
+        <td style="border:1px solid #000000; background:#ffffff; text-align:center; padding:7px;">Метка<br>Machine failure</td>
+        <td style="border:0; text-align:center;">→</td>
+      </tr>
+    </table>
+  </div>
+
+  <p>Главная идея прототипа - не заменить инженера, а дать ранний сигнал о возможном отказе оборудования. Система должна показать не только вероятность отказа, но и объяснимые факторы: например, перегрев, высокий крутящий момент, нестандартную скорость вращения или накопленный износ инструмента. Итоговое решение о ремонте или остановке оборудования остается за ответственным специалистом.</p>
+
+  <p><strong>CSV-исходник:</strong> в папку исходников добавлен датасет Kaggle <em>Predictive Maintenance Dataset (AI4I 2020)</em> (`data/kaggle_predictive_maintenance_ai4i/ai4i2020.csv`). В текущем модуле он используется как база для темы прототипа; полноценное обучение модели относится к следующим этапам, потому что задание недели 1 требует карту прототипа и схему.</p>
+
+  <div class="page-break"></div>
+
+  <h2>Часть 2. СРС</h2>
+  <h3>Обзор 5 промышленных интеллектуальных приложений</h3>
+  <table>
+    <tr>
+      <th>Сектор</th>
+      <th>Приложение</th>
+      <th>Задача</th>
+      <th>Данные</th>
+      <th>Модель / подход</th>
+      <th>Ограничение</th>
+    </tr>
+    <tr>
+      <td>Энергетика</td>
+      <td>GE Vernova SmartSignal / APM</td>
+      <td>Раннее выявление аномалий и прогноз отказов энергетического оборудования.</td>
+      <td>Датчики, временные ряды, журналы ремонтов, параметры активов.</td>
+      <td>AI/ML digital twins, предиктивная аналитика, обнаружение отклонений.</td>
+      <td>Мало аварийных примеров, шум датчиков, сложная интеграция с OT-системами.</td>
+    </tr>
+    <tr>
+      <td>Энергетика</td>
+      <td>Google DeepMind для охлаждения дата-центров</td>
+      <td>Оптимизация режима охлаждения и снижение энергопотребления.</td>
+      <td>Сенсоры дата-центра, состояние оборудования охлаждения, нагрузка, температура.</td>
+      <td>Глубокие нейронные сети и безопасная оптимизация управляющих действий.</td>
+      <td>Жесткие требования безопасности, переносимость между объектами, доверие операторов.</td>
+    </tr>
+    <tr>
+      <td>Образование</td>
+      <td>Khanmigo</td>
+      <td>Персональный ИИ-репетитор и помощник преподавателя.</td>
+      <td>Учебный контент, вопросы и ответы учеников, учебный контекст.</td>
+      <td>LLM-ассистент с педагогическими ограничениями и диалоговым сценарием.</td>
+      <td>Галлюцинации, возрастная безопасность, приватность, риск дать готовый ответ.</td>
+    </tr>
+    <tr>
+      <td>Образование</td>
+      <td>Duolingo Max</td>
+      <td>Практика разговора, ролевые сценарии, объяснение ошибок.</td>
+      <td>Курс, уровень ученика, реплики в диалоге, ошибки в упражнениях.</td>
+      <td>GPT-4/LLM, сценарии, генерация обратной связи после диалога.</td>
+      <td>Ошибки фактов и тона, неодинаковая доступность по языкам, зависимость от сценариев.</td>
+    </tr>
+    <tr>
+      <td>Госуслуги</td>
+      <td>Burokratt / Bürokratt</td>
+      <td>Виртуальный помощник для доступа граждан к государственным услугам.</td>
+      <td>Каталоги услуг, FAQ, базы знаний ведомств, запросы пользователей.</td>
+      <td>NLU, диалоговое управление, ИИ-ассистенты, интеграция с сервисами ведомств.</td>
+      <td>Юридическая ответственность, безопасность, межведомственная интеграция, инклюзивность.</td>
+    </tr>
+  </table>
+
+  <h3>Анализ</h3>
+  <p>Пять примеров показывают, что интеллектуальное приложение определяется не только моделью, но и контуром принятия решения. В энергетике модель чаще встроена в производственный процесс: она анализирует датчики, ищет отклонения и помогает оператору принять решение до аварии. У GE Vernova SmartSignal это выражено через цифровые двойники и предиктивную аналитику для активов; у DeepMind задача ближе к управлению: система предсказывает влияние возможных действий охлаждения на будущую энергоэффективность. Поэтому для энергетики особенно важны надежность, explainability, контроль оператора и ограничения безопасности.</p>
+
+  <p>В образовании ценность создается иначе: модель работает не с оборудованием, а с когнитивным состоянием ученика. Khanmigo позиционируется как ИИ-репетитор и помощник преподавателя; Duolingo Max использует генеративную модель для языковых ролевых диалогов и объяснения ошибок. В этих приложениях качество нельзя измерить только точностью ответа. Важны педагогическая стратегия, дозирование подсказок, мотивация, возрастная безопасность и проверка того, что ученик действительно учится, а не просто получает готовое решение.</p>
+
+  <p>Государственные сервисы добавляют третий тип ограничений: юридическую значимость и равный доступ. Bürokratt создается как виртуальный помощник для граждан и публичного сектора Эстонии. Даже если модель хорошо отвечает на вопросы, ошибка может повлиять на права пользователя, сроки подачи документов или доверие к государству. Поэтому здесь нужны протоколирование, актуальность базы знаний, понятный отказ от ответа при неопределенности и возможность перейти к человеку.</p>
+
+  <p>Общий вывод для будущего прототипа: выбранная система предиктивного обслуживания ближе к классу промышленной предиктивной аналитики и классификации, чем к свободному чат-боту. Ее качество должно измеряться метриками модели, например precision, recall и F1-score для класса отказа. Такой прототип хорошо связан с энергетикой и промышленной эксплуатацией: он помогает уменьшить незапланированные простои, но должен работать как система поддержки решения, а не как автоматическая команда на остановку оборудования.</p>
+
+  <h3>Источники</h3>
+  <ol>
+    <li>GE Vernova. SmartSignal Predictive Maintenance Software. <a href="https://www.gevernova.com/software/products/asset-performance-management/equipment-downtime-predictive-analytics">https://www.gevernova.com/software/products/asset-performance-management/equipment-downtime-predictive-analytics</a></li>
+    <li>GE Vernova. Digital Twin Technology. <a href="https://www.gevernova.com/software/innovation/digital-twin-technology">https://www.gevernova.com/software/innovation/digital-twin-technology</a></li>
+    <li>Google DeepMind. DeepMind AI reduces Google data centre cooling bill by 40%. <a href="https://deepmind.google/discover/blog/deepmind-ai-reduces-google-data-centre-cooling-bill-by-40/">https://deepmind.google/discover/blog/deepmind-ai-reduces-google-data-centre-cooling-bill-by-40/</a></li>
+    <li>Google DeepMind. Safety-first AI for autonomous data centre cooling and industrial control. <a href="https://deepmind.google/blog/safety-first-ai-for-autonomous-data-centre-cooling-and-industrial-control/">https://deepmind.google/blog/safety-first-ai-for-autonomous-data-centre-cooling-and-industrial-control/</a></li>
+    <li>Khan Academy. Khanmigo. <a href="https://www.khanacademy.org/khan-labs">https://www.khanacademy.org/khan-labs</a></li>
+    <li>Duolingo. Duolingo Max uses OpenAI's GPT-4 for new learning features. <a href="https://blog.duolingo.com/duolingo-max/">https://blog.duolingo.com/duolingo-max/</a></li>
+    <li>Estonian Information System Authority. Artificial Intelligence. <a href="https://ria.ee/en/state-information-system/artificial-intelligence">https://ria.ee/en/state-information-system/artificial-intelligence</a></li>
+    <li>GOV.UK. The findings of our first generative AI experiment: GOV.UK Chat. <a href="https://insidegovuk.blog.gov.uk/2024/01/18/the-findings-of-our-first-generative-ai-experiment-gov-uk-chat/">https://insidegovuk.blog.gov.uk/2024/01/18/the-findings-of-our-first-generative-ai-experiment-gov-uk-chat/</a></li>
+    <li>Kaggle. Predictive Maintenance Dataset (AI4I 2020). <a href="https://www.kaggle.com/datasets/stephanmatzka/predictive-maintenance-dataset-ai4i-2020">https://www.kaggle.com/datasets/stephanmatzka/predictive-maintenance-dataset-ai4i-2020</a></li>
+    <li>UCI Machine Learning Repository. AI4I 2020 Predictive Maintenance Dataset. <a href="https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset">https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset</a></li>
+  </ol>
+
+</body>
+</html>

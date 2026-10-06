@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430">
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,12 L12,6 z" fill="#000000"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="430" fill="#ffffff"/>
+  <style>
+    .box { fill: #ffffff; stroke: #000000; stroke-width: 2.2; rx: 8; }
+    .title { font: 700 24px "Times New Roman", "Liberation Serif", serif; fill: #000000; }
+    .text { font: 21px "Times New Roman", "Liberation Serif", serif; fill: #000000; }
+    .small { font: 18px "Times New Roman", "Liberation Serif", serif; fill: #000000; }
+    .line { stroke: #000000; stroke-width: 2.4; fill: none; marker-end: url(#arrow); }
+    .merge { stroke: #000000; stroke-width: 2.2; fill: none; marker-end: url(#arrow); }
+  </style>
+
+  <text class="title" x="40" y="48">Схема будущего прототипа</text>
+
+  <rect class="box" x="40" y="95" width="220" height="88"/>
+  <text class="text" x="65" y="130">Kaggle CSV</text>
+  <text class="small" x="65" y="158">ai4i2020</text>
+
+  <rect class="box" x="40" y="250" width="220" height="88"/>
+  <text class="text" x="65" y="285">Датчики</text>
+  <text class="small" x="65" y="313">и режим работы</text>
+
+  <rect class="box" x="335" y="95" width="250" height="88"/>
+  <text class="text" x="360" y="130">Очистка</text>
+  <text class="small" x="360" y="158">и кодирование</text>
+
+  <rect class="box" x="335" y="250" width="250" height="88"/>
+  <text class="text" x="360" y="285">Метка</text>
+  <text class="small" x="360" y="313">Machine failure</text>
+
+  <rect class="box" x="690" y="170" width="250" height="108"/>
+  <text class="text" x="717" y="208">Модель</text>
+  <text class="small" x="717" y="238">прогноз</text>
+  <text class="small" x="717" y="264">отказа</text>
+
+  <rect class="box" x="1010" y="170" width="150" height="108"/>
+  <text class="text" x="1034" y="209">Отчет</text>
+  <text class="small" x="1034" y="238">риск / факторы</text>
+  <text class="small" x="1034" y="264">ремонт</text>
+
+  <path class="line" d="M260 139 L335 139"/>
+  <path class="line" d="M260 294 L335 294"/>
+  <path class="merge" d="M585 139 C632 139 642 198 690 210"/>
+  <path class="merge" d="M585 294 C632 294 642 250 690 238"/>
+  <path class="line" d="M940 224 L1010 224"/>
+</svg>

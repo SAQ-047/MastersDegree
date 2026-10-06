@@ -1,0 +1,19 @@
+Requirement ID;Source;User story / scenario;Verification method;Reliability impact;Priority
+FR-01;Student submission process;US-01 upload assignment;UI test and demonstration;Reduces wrong-module submissions;Must
+FR-02;File upload constraint;US-01 invalid file;Boundary value test;Prevents upload failures from exhausting storage;Must
+FR-03;Auditability need;US-03 audit log;Database inspection and integration test;Supports incident investigation;Must
+FR-04;Version control need;US-01 upload assignment;Integration test;Prevents loss of previous submissions;Must
+FR-05;Student feedback need;Student status tracking;UI test;Reduces uncertainty and duplicate submissions;Must
+FR-06;Assessment process;US-02 teacher review;Demonstration;Improves transparency of feedback;Should
+FR-07;Administrative reporting;Grade export;Export test;Reduces manual reporting errors;Should
+FR-08;Notification need;Status change notification;Integration test;Improves timeliness of feedback;Should
+FR-09;Deadline policy;Late submission scenario;Business-rule test;Ensures predictable handling of deadlines;Must
+FR-10;Teacher workflow;US-02 teacher filters;UI test;Reduces missed unreviewed works;Could
+NFR-01;Availability objective;Peak study period;Monitoring report;Controls service downtime;Must
+NFR-02;Performance objective;Open work list;Load test;Prevents performance-related failure;Should
+NFR-03;Recovery objective;Database incident;Restore drill;Limits data loss;Must
+NFR-04;Auditability need;US-03 audit log;Audit log review;Supports accountability;Must
+NFR-05;Privacy requirement;Student access control;Access-control test;Prevents unauthorized disclosure;Must
+NFR-06;Security baseline;File transmission;Configuration check;Protects submitted files in transit;Must
+NFR-07;Upload failure handling;Interrupted upload;Integration test;Prevents inconsistent active submission state;Must
+NFR-08;Accessibility context;Mobile upload;Responsive layout check;Supports access under different user devices;Should

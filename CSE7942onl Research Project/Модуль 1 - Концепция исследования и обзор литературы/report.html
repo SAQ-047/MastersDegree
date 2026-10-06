@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>CSE7942onl Research Project - Модуль 1</title>
+  <style>
+    @page { size: A4; margin: 2cm; }
+    body {
+      font-family: "Times New Roman", serif;
+      font-size: 12pt;
+      line-height: 1.28;
+      color: #111;
+    }
+    h1, h2, h3 { font-family: "Times New Roman", serif; line-height: 1.15; }
+    h1 { font-size: 18pt; text-align: center; margin: 0 0 18pt; }
+    h2 { font-size: 14pt; margin: 16pt 0 8pt; }
+    h3 { font-size: 12.5pt; margin: 12pt 0 6pt; }
+    p { margin: 0 0 7pt; text-align: justify; }
+    ul, ol { margin: 0 0 8pt 22pt; padding: 0; }
+    li { margin-bottom: 3pt; }
+    table { border-collapse: collapse; width: 100%; margin: 8pt 0 12pt; }
+    th, td { border: 1px solid #444; padding: 4pt; vertical-align: top; }
+    th { background: #e9eef7; text-align: center; }
+    .meta td:first-child { width: 32%; font-weight: bold; background: #f3f3f3; }
+    .small { font-size: 10pt; line-height: 1.15; }
+    .literature-table { page-break-before: always; page-break-after: always; }
+    .literature-table table { font-size: 9.2pt; line-height: 1.13; }
+    .literature-table th, .literature-table td { padding: 4pt; text-align: left; }
+    .literature-table th { text-align: center; }
+    .compare-details div { margin-bottom: 2pt; }
+    .refs p { text-align: left; padding-left: 18pt; text-indent: -18pt; margin-bottom: 6pt; }
+    .center { text-align: center; }
+    .right { text-align: right; }
+    .page-break { page-break-before: always; }
+    .nowrap { white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <h1>Отчет по модулю 1<br>«Концепция исследования и обзор литературы»</h1>
+
+  <table class="meta">
+    <tr><td>Дисциплина</td><td>CSE7942onl Research Project / Исследовательский проект</td></tr>
+    <tr><td>Образовательные программы</td><td>7M06102 Программная инженерия; 7M06101 Машинное обучение и наука о данных</td></tr>
+    <tr><td>Семестр</td><td>Осень 2026-2027</td></tr>
+    <tr><td>Модуль</td><td>Модуль 1. Концепция исследования и обзор литературы</td></tr>
+    <tr><td>Преподаватель</td><td>Нәлгожина Нұргүл Жомартқызы, ассоциированный профессор</td></tr>
+    <tr><td>Студент</td><td>ФИО: ____________________________; группа: ____________________________</td></tr>
+    <tr><td>Тема исследования</td><td>Retrieval-Augmented Generation ассистент для проверки полноты модульных заданий магистрантов по рубрикам с цитированием требований</td></tr>
+    <tr><td>Дата</td><td>06.10.2026</td></tr>
+  </table>
+
+  <p><b>Краткая аннотация.</b> В работе формулируется концепция прикладного исследования: можно ли использовать RAG-based ассистента для проверки полноты студенческих модульных отчетов по требованиям задания. Предлагаемая система должна извлекать пункты рубрики из DOCX/PDF-документов курса, проверять черновик отчета, возвращать структурированный checklist и цитировать требование, на котором основано каждое замечание. В модуле 1 представлены тема, значимость, стратегия поиска литературы, сравнительная таблица источников, draft Related Work, исследовательский вопрос, гипотезы, переменные, постановка проблемы и план будущей статьи в формате IMRaD.</p>
+
+  <h2>1. Тема, значимость, тип исследования и вклад</h2>
+  <p>Тема исследования - разработка и эмпирическая оценка Retrieval-Augmented Generation ассистента, который проверяет полноту магистерских модульных заданий по формальным рубрикам и цитирует релевантные требования. Проблема актуальна, потому что в онлайн-курсах студентам часто выдаются длинные DOCX/PDF-инструкции, где обязательные элементы отчета распределены между разделами, таблицами и критериями оценивания. Даже добросовестный студент может пропустить пункт, а преподаватель тратит время на повторяющиеся замечания о структуре, гипотезах, ссылках или формате артефактов. Исследование относится к прикладному эмпирическому типу: будет создан прототип, набор проверяемых требований и размеченный корпус черновиков, затем качество системы будет сравнено с baseline-подходами. Ожидаемый вклад состоит в прототипе RAG-based checklist assistant, методике преобразования рубрик в атомарные проверяемые пункты, небольшом benchmark-наборе для русскоязычных и казахско-русских модульных заданий, а также в метриках, которые учитывают не только обнаружение отсутствующих элементов, но и faithfulness ссылки на конкретное требование. Практическая ценность - формативная поддержка студента до сдачи работы, а не автоматическая замена преподавателя.</p>
+
+  <h2>2. Стратегия поиска литературы</h2>
+  <p>Поиск литературы был построен как комбинированный academic search и snowballing. Основные базы: ACL Anthology, ICLR/OpenReview, NeurIPS Proceedings, ScienceDirect, Springer Nature, Oxford Academic и Google Scholar. Для начального поиска использовались запросы: <i>("large language model" OR LLM) AND ("automated grading" OR "assignment evaluator" OR "automatic scoring")</i>; <i>("rubric" OR "criterion-based") AND ("LLM" OR ChatGPT) AND ("feedback" OR grading)</i>; <i>("retrieval augmented generation" OR RAG) AND ("evaluation" OR faithfulness OR citation)</i>; <i>("automated feedback" AND "higher education" AND LLM)</i>; <i>("LLM as judge" AND rubric AND "human alignment")</i>.</p>
+  <p>Фильтр качества: основной период 2021-2026, приоритет рецензируемым журнальным и конференционным публикациям с DOI или стабильной страницей издателя. Работы до 2021 года включались только как фундаментальная база, например исходная статья о RAG. Исключались рекламные материалы, блоги без методологии и источники без проверяемых библиографических данных. Для каждой работы фиксировались задача, метод, данные, результаты, ограничения и связь с предлагаемым исследованием. Обратный snowballing применялся от свежих работ по LLM-оцениванию к базовым работам по RAG и LLM-as-judge, прямой snowballing - для поиска новых эмпирических работ 2024-2025 годов.</p>
+
+  <div class="literature-table">
+  <h2>3. Сравнительная таблица источников</h2>
+  <p class="small">Полная версия с отдельными колонками <i>source/task/method/data/results/limitations</i> сохранена в файле <b>literature_review_table.csv</b>. В отчете ниже таблица уплотнена для читаемости на A4.</p>
+  <table class="small">
+    <thead>
+      <tr>
+        <th style="width: 23%;">Источник</th>
+        <th style="width: 77%;">Задача / метод / данные / результаты / ограничения</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>[1] Chiang et al., 2024</td>
+        <td class="compare-details">
+          <div><b>Задача:</b> LLM как оценщик заданий в большом университетском курсе.</div>
+          <div><b>Метод/данные:</b> GPT-4 evaluator; курс Introduction to Generative AI, 1,028 студентов.</div>
+          <div><b>Результаты:</b> показана масштабируемость LLM-оценивания в реальном курсе.</div>
+          <div><b>Ограничения:</b> ошибки следования инструкциям и prompt hacking; важно для защиты предлагаемого ассистента.</div>
+        </td>
+      </tr>
+      <tr>
+        <td>[2] Es et al., 2024</td>
+        <td class="compare-details">
+          <div><b>Задача:</b> оценка RAG pipelines.</div>
+          <div><b>Метод/данные:</b> RAGAS, reference-free evaluation for retrieval and generation.</div>
+          <div><b>Результаты:</b> метрики разделяют faithfulness, answer relevance и context relevance.</div>
+          <div><b>Ограничения:</b> метрики зависят от LLM-судей; полезно как основа для evidence faithfulness.</div>
+        </td>
+      </tr>
+      <tr>
+        <td>[3] Dai et al., 2024</td>
+        <td class="compare-details">
+          <div><b>Задача:</b> автоматическая обратная связь по письменным заданиям.</div>
+          <div><b>Метод/данные:</b> оценка GPT-3.5/GPT-4 feedback в higher education.</div>
+          <div><b>Результаты:</b> LLM способны генерировать полезную обратную связь при корректной постановке задачи.</div>
+          <div><b>Ограничения:</b> работа не решает проверку полноты по формальной рубрике.</div>
+        </td>
+      </tr>
+      <tr>
+        <td>[4] Lee et al., 2024</td>
+        <td class="compare-details">
+          <div><b>Задача:</b> автоматическое scoring student responses.</div>
+          <div><b>Метод/данные:</b> GPT-3.5/GPT-4, rubrics, chain-of-thought; 1,650 science responses.</div>
+          <div><b>Результаты:</b> rubrics и CoT улучшают качество scoring.</div>
+          <div><b>Ограничения:</b> фокус на баллах, а не на checklist verification.</div>
+        </td>
+      </tr>
+      <tr>
+        <td>[5] Zhang et al., 2024</td>
+        <td class="compare-details">
+          <div><b>Задача:</b> criterion-based grading.</div>
+          <div><b>Метод/данные:</b> сравнение согласованности LLM grading с human benchmarks.</div>
+          <div><b>Результаты:</b> показана важность domain-specific understanding и consistency.</div>
+          <div><b>Ограничения:</b> не используется retrieval из конкретных документов курса.</div>
+        </td>
+      </tr>
+      <tr>
+        <td>[6] Gao et al., 2024</td>
+        <td class="compare-details">
+          <div><b>Задача:</b> систематический обзор text-based automatic assessment.</div>
+          <div><b>Метод/данные:</b> PRISMA-style screening: 838 papers, 93 synthesized studies.</div>
+          <div><b>Результаты:</b> систематизирует типы автоматического оценивания в post-secondary education.</div>
+          <div><b>Ограничения:</b> обзор показывает поле, но не дает готовый RAG-процесс для рубрик.</div>
+        </td>
+      </tr>
+      <tr>
+        <td>[7] Asai et al., 2024</td>
+        <td class="compare-details">
+          <div><b>Задача:</b> улучшение фактичности генерации.</div>
+          <div><b>Метод/данные:</b> Self-RAG with retrieval and self-critique.</div>
+          <div><b>Результаты:</b> retrieval and critique улучшают factuality и citation-oriented behavior.</div>
+          <div><b>Ограничения:</b> не образовательная задача; требуется адаптация к модульным рубрикам.</div>
+        </td>
+      </tr>
+      <tr>
+        <td>[8] Lewis et al., 2020</td>
+        <td class="compare-details">
+          <div><b>Задача:</b> knowledge-intensive NLP with retrieval.</div>
+          <div><b>Метод/данные:</b> parametric seq2seq plus non-parametric retriever.</div>
+          <div><b>Результаты:</b> фундаментальная архитектура RAG превзошла чисто параметрические baselines в ряде QA-задач.</div>
+          <div><b>Ограничения:</b> работа старше пяти лет и не про education, но задает архитектурную основу.</div>
+        </td>
+      </tr>
+      <tr>
+        <td>[9] Liu et al., 2023</td>
+        <td class="compare-details">
+          <div><b>Задача:</b> LLM-as-evaluator for NLG.</div>
+          <div><b>Метод/данные:</b> G-Eval with GPT-4 and explicit criteria.</div>
+          <div><b>Результаты:</b> критериальная LLM-оценка лучше согласуется с human judgment, чем старые метрики.</div>
+          <div><b>Ограничения:</b> остаются bias и зависимость от evaluator model.</div>
+        </td>
+      </tr>
+      <tr>
+        <td>[10] Kasneci et al., 2023</td>
+        <td class="compare-details">
+          <div><b>Задача:</b> возможности и риски LLM в образовании.</div>
+          <div><b>Метод/данные:</b> position paper and conceptual synthesis.</div>
+          <div><b>Результаты:</b> обсуждаются персонализация, поддержка обучения, hallucination, bias and integrity risks.</div>
+          <div><b>Ограничения:</b> концептуальная работа, не эмпирическая проверка системы.</div>
+        </td>
+      </tr>
+      <tr>
+        <td>[11] Poličar et al., 2025</td>
+        <td class="compare-details">
+          <div><b>Задача:</b> LLM grading in a real bioinformatics course.</div>
+          <div><b>Метод/данные:</b> сравнение LLM graders, rubrics and examples in course assignments.</div>
+          <div><b>Результаты:</b> показывает практическую роль rubric/examples for written assignments.</div>
+          <div><b>Ограничения:</b> другая предметная область; переносимость нужно проверять.</div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>4. Draft Related Work</h2>
+  <p>Исследования LLM-оценивания учебных работ развиваются в двух близких направлениях: автоматическое выставление баллов и автоматическая формативная обратная связь. Chiang et al. показали, что GPT-4 можно применять как assignment evaluator в курсе с более чем тысячей студентов, но одновременно выявили уязвимость к prompt hacking и случаи невыполнения инструкций [1]. Dai et al. исследовали способность GPT-моделей генерировать обратную связь по письменным заданиям в higher education [3]. Lee et al. показали пользу rubrics и chain-of-thought при автоматическом scoring student responses [4]. Zhang et al. смещают фокус от простого agreement к consistency in criterion-based grading, что важно для систем, где оценка должна быть стабильной и объяснимой [5]. Эти результаты релевантны предлагаемому исследованию, потому что проверка модульного задания также должна опираться на явную рубрику, а не на общую языковую правдоподобность ответа.</p>
+  <p>Отдельный пласт литературы связан с retrieval-augmented generation. Lewis et al. заложили базовую архитектуру RAG, где генератор дополняется внешним поиском по документам [8]. Self-RAG развивает эту идею: модель не только извлекает контекст, но и оценивает необходимость retrieval и качество собственной генерации [7]. Для учебных отчетов это принципиально важно: ассистент должен ссылаться на конкретное требование курса, например на пункт о гипотезах, сравнительной таблице или IMRaD-плане, а не просто выдавать правдоподобный совет. RAGAS предлагает метрики faithfulness, answer relevance и context relevance, которые можно адаптировать для проверки того, действительно ли рекомендация ассистента подтверждается найденным фрагментом рубрики [2].</p>
+  <p>Третье направление - LLM-as-judge и критерийное оценивание. G-Eval показывает, что явные критерии повышают согласование автоматической оценки с человеческими суждениями, но такая оценка остается чувствительной к формулировке критериев и bias модели-судьи [9]. Систематический обзор Gao et al. подчеркивает зрелость automated assessment как области, но также показывает разнообразие задач, данных и метрик [6]. Наконец, Poličar et al. демонстрируют практический сценарий LLM grading в реальном курсе, где рубрики и размеченные примеры влияют на качество [11].</p>
+  <p><b>Выявленный пробел.</b> Большинство работ оценивает баллы, короткие ответы или общую обратную связь, но меньше внимания уделяет evidence-grounded checklist verification: проверке того, покрывает ли студенческий отчет все обязательные элементы конкретного задания и может ли система цитировать фрагмент требования, на котором основан каждый verdict. Для русскоязычных и казахско-русских магистерских модульных заданий этот пробел усиливается: требования часто находятся в DOCX-файлах, имеют смешанную структуру, а ожидаемый результат - не числовой балл, а надежная диагностическая карта недостающих разделов.</p>
+
+  <h2>5. Research Question, гипотезы, переменные и задачи</h2>
+  <p><b>Research Question.</b> Для черновиков модульных заданий магистрантов повышает ли RAG-based rubric-aware checklist assistant, по сравнению с keyword/rule baseline и zero-shot LLM without retrieval, качество обнаружения отсутствующих обязательных элементов по macro-F1, precision, recall и evidence faithfulness?</p>
+  <p>Формула вопроса: <b>Object</b> - черновики модульных заданий магистрантов; <b>Method</b> - RAG-based rubric-aware checklist assistant; <b>Comparison</b> - keyword/rule baseline и zero-shot LLM without retrieval; <b>Metric</b> - macro-F1, precision, recall, evidence faithfulness. Тип вопроса - сравнительный, прикладной, эмпирический.</p>
+  <p><b>H0:</b> RAG-based ассистент не дает статистически значимого улучшения macro-F1 и faithfulness по сравнению с baseline-подходами. <b>H1:</b> RAG-based ассистент дает статистически значимое улучшение macro-F1 и/или faithfulness по сравнению с baseline-подходами.</p>
+  <p><b>Independent variable:</b> архитектура проверяющего ассистента: keyword/rule baseline, zero-shot LLM, RAG-based rubric-aware assistant. <b>Dependent variables:</b> macro-F1, precision, recall, false omission rate, evidence faithfulness, среднее время проверки. <b>Controlled variables:</b> одинаковый корпус требований, одинаковый набор студенческих черновиков, одинаковая JSON-схема результата, одинаковая процедура human annotation.</p>
+  <ol>
+    <li>Собрать корпус требований из модульных заданий и представить их как атомарные проверяемые пункты.</li>
+    <li>Подготовить размеченный набор черновиков с labels present, missing и partial.</li>
+    <li>Реализовать keyword/rule baseline, zero-shot LLM baseline и RAG-based ассистента.</li>
+    <li>Сравнить методы по macro-F1, precision, recall и evidence faithfulness.</li>
+    <li>Проанализировать ошибки: пропущенные требования, ложные срабатывания, неверные цитаты и prompt injection.</li>
+  </ol>
+
+  <div class="page-break"></div>
+  <h2>6. Problem Statement и draft Introduction</h2>
+  <h3>6.1 Problem Statement</h3>
+  <p>Магистерские курсы с модульными заданиями требуют от студента одновременно выполнить содержательную исследовательскую работу и соблюсти формальные элементы отчета: тему, значимость, таблицу литературы, гипотезы, переменные, план статьи, источники, декларацию об использовании ИИ и формат сдачи. Эти требования обычно описываются в длинных инструкциях и могут быть представлены в смешанном виде: списками, таблицами, пояснениями и критериями оценивания. В результате проверка полноты становится трудоемкой как для студента, так и для преподавателя. Общие LLM могут дать полезный совет, но без retrieval по исходной рубрике они склонны обобщать, пропускать специфические требования или придумывать отсутствующие критерии.</p>
+  <p>Проблема исследования состоит в отсутствии проверенной методики, которая объединяет извлечение требований из документов курса, автоматическую проверку черновика отчета и evidence-grounded объяснение каждого замечания. Система должна отвечать не просто "хорошо/плохо", а указывать: какой пункт требования найден, покрыт ли он в работе, где в тексте находится evidence, какой фрагмент рубрики подтверждает замечание и что студент должен добавить. Такой подход должен снижать когнитивную нагрузку, но не превращаться в автоматическую оценку вместо преподавателя.</p>
+
+  <h3>6.2 Draft Introduction</h3>
+  <p>Large language models are increasingly used in education for feedback generation, automated scoring and tutoring support. Recent empirical studies show that LLMs can evaluate assignments at scale and provide formative comments, especially when the task includes explicit criteria or rubrics. At the same time, educational use of LLMs raises concerns about reliability, hallucination, bias, prompt injection and over-reliance on opaque judgments. These concerns become especially visible when the expected output is not a single answer, but a structured academic report with many mandatory components.</p>
+  <p>Graduate modular assignments often include detailed requirements distributed across course documents. A student may need to include a literature search strategy, a comparative table, research question, hypotheses, variables, article plan and references. Missing one component can reduce the quality of the submission even if the core idea is strong. Instructors, meanwhile, spend repeated effort identifying the same omissions across many drafts. A promising solution is retrieval-augmented generation: instead of relying only on the model's parametric memory, the assistant retrieves relevant fragments of the course rubric and grounds each recommendation in those fragments.</p>
+  <p>This study proposes and evaluates a RAG-based rubric-aware checklist assistant for graduate modular assignments. The assistant converts course requirements into atomic checklist items, retrieves relevant rubric fragments for each draft, and produces a structured output with status labels, citations and suggested fixes. The study compares this approach with a keyword/rule baseline and a zero-shot LLM baseline. The expected contribution is both practical and methodological: a prototype for formative self-checking, a small benchmark of rubric-aligned assignment checks, and an evaluation protocol that combines classification quality with citation faithfulness.</p>
+
+  <h2>7. План статьи в структуре IMRaD</h2>
+  <table>
+    <tr>
+      <th>Раздел</th>
+      <th>Содержание</th>
+    </tr>
+    <tr>
+      <td>Introduction</td>
+      <td>Контекст модульных заданий; проблема ручной проверки полноты; gap в evidence-grounded verification; цель, research question and contributions.</td>
+    </tr>
+    <tr>
+      <td>Methods</td>
+      <td>Корпус требований; извлечение rubric items; подготовка черновиков; keyword/rule baseline, zero-shot LLM baseline, RAG assistant; JSON output schema; human annotation protocol; метрики macro-F1, precision, recall, faithfulness, latency.</td>
+    </tr>
+    <tr>
+      <td>Results</td>
+      <td>Сравнительные таблицы метрик; confusion matrices; ablation retrieval top-k, chunk size, citation verifier; qualitative error analysis.</td>
+    </tr>
+    <tr>
+      <td>Discussion</td>
+      <td>Интерпретация результатов; практическая полезность; риски prompt injection, privacy and over-reliance; условия human-in-the-loop deployment.</td>
+    </tr>
+    <tr>
+      <td>Conclusion</td>
+      <td>Краткий ответ на research question, ограничения, future work: multilingual rubrics, LMS integration, instructor dashboard.</td>
+    </tr>
+  </table>
+
+  <div class="page-break"></div>
+  <h2>8. IEEE References</h2>
+  <div class="refs">
+    <p>[1] C.-H. Chiang et al., "Large Language Model as an Assignment Evaluator: Insights, Feedback, and Challenges in a 1000+ Student Course," in <i>Proc. EMNLP</i>, 2024, doi: 10.18653/v1/2024.emnlp-main.146.</p>
+    <p>[2] S. Es, J. James, L. Espinosa-Anke, and S. Schockaert, "RAGAs: Automated Evaluation of Retrieval Augmented Generation," in <i>Proc. EACL: System Demonstrations</i>, 2024, doi: 10.18653/v1/2024.eacl-demo.16.</p>
+    <p>[3] W. Dai et al., "Assessing the proficiency of large language models in automatic feedback generation: An evaluation study," <i>Computers and Education: Artificial Intelligence</i>, 2024, doi: 10.1016/j.caeai.2024.100299.</p>
+    <p>[4] G.-G. Lee, E. Latif, X. Wu, N. Liu, and X. Zhai, "Applying Large Language Models and Chain-of-Thought for Automatic Scoring," <i>Computers and Education: Artificial Intelligence</i>, 2024, doi: 10.1016/j.caeai.2024.100213.</p>
+    <p>[5] D.-W. Zhang, M. Boey, Y. Y. Tan, and A. H. S. Jia, "Evaluating large language models for criterion-based grading from agreement to consistency," <i>npj Science of Learning</i>, vol. 9, no. 79, 2024, doi: 10.1038/s41539-024-00291-1.</p>
+    <p>[6] R. Gao, H. E. Merzdorf, S. Anwar, M. C. Hipwell, and A. R. Srinivasa, "Automatic assessment of text-based responses in post-secondary education: A systematic review," <i>Computers and Education: Artificial Intelligence</i>, 2024, doi: 10.1016/j.caeai.2024.100206.</p>
+    <p>[7] A. Asai, Z. Wu, Y. Wang, A. Sil, and H. Hajishirzi, "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection," in <i>Proc. ICLR</i>, 2024.</p>
+    <p>[8] P. Lewis et al., "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks," in <i>Advances in Neural Information Processing Systems</i>, 2020.</p>
+    <p>[9] Y. Liu, D. Iter, Y. Xu, S. Wang, R. Xu, and C. Zhu, "G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment," in <i>Proc. EMNLP</i>, 2023, doi: 10.18653/v1/2023.emnlp-main.153.</p>
+    <p>[10] E. Kasneci et al., "ChatGPT for good? On opportunities and challenges of large language models for education," <i>Learning and Individual Differences</i>, vol. 103, 2023, doi: 10.1016/j.lindif.2023.102274.</p>
+    <p>[11] P. G. Poličar, M. Špendl, T. Curk, and B. Zupan, "Automated assignment grading with large language models: insights from a bioinformatics course," <i>Bioinformatics</i>, vol. 41, suppl. 1, pp. i21-i29, 2025, doi: 10.1093/bioinformatics/btaf196.</p>
+  </div>
+
+  <h2>9. Декларация об использовании ИИ</h2>
+  <p>При подготовке этого отчета использовался ChatGPT/Codex как инструмент поддержки: для структурирования требований модуля, подбора академических источников, чернового формулирования темы, research question, гипотез и таблицы литературы. Источники проверялись по страницам издателей или академическим базам. В отчете не представлены вымышленные экспериментальные данные или неподтвержденные результаты. Предлагаемые метрики, переменные и дизайн эксперимента являются планом будущего исследования, а не уже проведенным экспериментом.</p>
+
+  <h2>10. Самопроверка перед загрузкой</h2>
+  <ul>
+    <li>Тема, значимость, тип исследования и ожидаемый вклад сформулированы.</li>
+    <li>Стратегия поиска содержит базы, запросы, фильтры качества и snowballing.</li>
+    <li>Сравнительная таблица включает 11 источников, из них более 6 рецензируемых работ последних пяти лет.</li>
+    <li>Related Work сгруппирован аналитически и содержит явный research gap.</li>
+    <li>Research Question записан по формуле Object + Method + Comparison + Metric.</li>
+    <li>Указаны H0/H1, переменные и 5 задач исследования.</li>
+    <li>Есть Problem Statement, draft Introduction, IMRaD plan и IEEE References.</li>
+  </ul>
+</body>
+</html>
