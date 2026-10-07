@@ -1,33 +1,23 @@
-# Research Question, Hypotheses, Variables
+# Research Question, гипотезы и переменные
 
-## Research Question
-
-Для черновиков модульных заданий магистрантов повышает ли RAG-based rubric-aware checklist assistant, по сравнению с keyword/rule baseline и zero-shot LLM without retrieval, качество обнаружения отсутствующих обязательных элементов по macro-F1, precision, recall и evidence faithfulness?
-
-Формула:
-
-- Object: черновики модульных заданий магистрантов.
-- Method: RAG-based rubric-aware checklist assistant.
-- Comparison: keyword/rule baseline и zero-shot LLM without retrieval.
-- Metric: macro-F1, precision, recall, evidence faithfulness.
+RQ: Для прогнозирования отказов промышленного оборудования по табличным сенсорным данным повышает ли cost-sensitive gradient boosting с интерпретацией SHAP, по сравнению с пороговой эвристикой и взвешенной логистической регрессией, качество обнаружения редких отказов по PR-AUC, F1 и Recall@Precision>=0.50?
 
 Тип вопроса: сравнительный, прикладной, эмпирический.
 
-## Hypotheses
+H0: cost-sensitive gradient boosting с SHAP-интерпретацией не дает статистически значимого улучшения PR-AUC, F1 и Recall@Precision>=0.50 по сравнению с пороговой эвристикой и взвешенной логистической регрессией.
 
-- H0: RAG-based ассистент не дает статистически значимого улучшения macro-F1 и faithfulness по сравнению с baseline-подходами.
-- H1: RAG-based ассистент дает статистически значимое улучшение macro-F1 и/или faithfulness по сравнению с baseline-подходами.
+H1: cost-sensitive gradient boosting с SHAP-интерпретацией дает статистически значимое улучшение хотя бы по одной основной метрике без ухудшения ожидаемой стоимости ошибок по сравнению с baseline-подходами.
 
-## Variables
+Независимая переменная: тип подхода к прогнозированию отказа: пороговая эвристика, взвешенная логистическая регрессия, cost-sensitive gradient boosting.
 
-- Independent variable: архитектура проверяющего ассистента: keyword/rule baseline, zero-shot LLM, RAG-based rubric-aware assistant.
-- Dependent variables: macro-F1, precision, recall, false omission rate, evidence faithfulness, среднее время проверки.
-- Controlled variables: одинаковый корпус требований, одинаковый набор студенческих черновиков, одинаковая JSON-схема результата, одинаковая процедура human annotation.
+Зависимые переменные: PR-AUC, F1, precision, recall, Recall@Precision>=0.50, ожидаемая стоимость ошибок, стабильность top-k объяснений SHAP.
 
-## Objectives
+Контролируемые переменные: единый датасет AI4I 2020, одинаковый train/test split, одинаковые признаки, единая процедура предобработки, одинаковая сетка порога классификации, фиксированный random seed.
 
-1. Собрать корпус требований из модульных заданий и представить их как атомарные проверяемые пункты.
-2. Подготовить размеченный набор черновиков с missing/present/partial labels.
-3. Реализовать baseline-подходы и RAG-based ассистента.
-4. Сравнить методы по macro-F1, precision, recall и evidence faithfulness.
-5. Проанализировать ошибки: пропущенные требования, ложные срабатывания, неверные цитаты и устойчивость к prompt injection.
+Цели:
+
+1. Описать и подготовить открытый датасет AI4I 2020 для задачи бинарного прогнозирования отказа оборудования.
+2. Реализовать пороговый baseline и взвешенную логистическую регрессию.
+3. Реализовать cost-sensitive gradient boosting и подобрать порог решения под целевое соотношение false negative / false positive.
+4. Сравнить модели по PR-AUC, F1, Recall@Precision>=0.50 и ожидаемой стоимости ошибок.
+5. Проанализировать объяснения SHAP и типовые ошибки модели.

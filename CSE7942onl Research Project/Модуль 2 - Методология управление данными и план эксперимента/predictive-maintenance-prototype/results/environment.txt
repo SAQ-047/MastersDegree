@@ -1,0 +1,8 @@
+python=3.14.7
+platform=Linux-7.2.4-arch1-2-x86_64-with-glibc2.44
+processor=unknown
+seed=42
+train_share=0.7
+fn_cost=10.0
+fp_cost=1.0
+dependencies=Python standard library only for pilot run

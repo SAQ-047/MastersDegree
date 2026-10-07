@@ -1,37 +1,17 @@
-# IMRaD Plan
+# План статьи по IMRaD
 
-## Introduction
+Рабочее название: Interpretable Cost-Sensitive Failure Prediction for Industrial Predictive Maintenance on Tabular Sensor Data.
 
-- Контекст: магистерские модульные задания требуют соблюдения множества структурных пунктов.
-- Проблема: ручная проверка полноты занимает время и плохо масштабируется.
-- Gap: мало работ по evidence-grounded verification of assignment completeness по конкретным рубрикам.
-- Цель: оценить RAG-based ассистента для проверки полноты отчетов.
-- Contributions: прототип, корпус требований/черновиков, сравнительная оценка, анализ ошибок.
+Abstract: кратко описать проблему редких отказов оборудования, предложенный cost-sensitive ML-прототип, экспериментальную базу AI4I 2020, основные метрики и вклад.
 
-## Methods
+Introduction: объяснить промышленный контекст predictive maintenance, проблему дисбаланса классов и недостаточность accuracy как основной метрики; сформулировать RQ, гипотезы и ожидаемый вклад.
 
-- Data: DOCX/PDF requirements, extracted rubric items, synthetic and real anonymized drafts where available.
-- Systems: keyword/rule baseline, zero-shot LLM, RAG-based assistant.
-- Retrieval: chunking by requirement item, embeddings, top-k retrieval, citation-backed generation.
-- Output: JSON checklist with status, evidence, missing explanation and suggested fix.
-- Evaluation: human labels, macro-F1, precision, recall, citation faithfulness, latency.
-- Statistics: paired bootstrap or McNemar-style tests depending on label format.
+Related Work: сгруппировать литературу по обзорам PdM, экспериментальным моделям, cost-sensitive selection и XAI; показать пробел между высокой точностью моделей и практической интерпретируемостью решений.
 
-## Results
+Methods: описать датасет, признаки, split, baseline-эвристику, логистическую регрессию, gradient boosting, выбор порога, метрики и статистическую проверку.
 
-- Table of performance metrics by system.
-- Confusion matrices for missing/present/partial categories.
-- Ablation: retrieval top-k, rubric chunk size, strict JSON schema, citation verifier.
-- Qualitative error analysis.
+Results: представить таблицы метрик, PR-кривые, сравнение ожидаемой стоимости ошибок и устойчивость SHAP-объяснений.
 
-## Discussion
+Discussion: интерпретировать результаты, сравнить с литературой, разобрать ошибки, ограничения синтетического датасета и переносимость на реальные промышленные данные.
 
-- Interpretation of performance gains and limitations.
-- Risks: prompt injection, over-reliance, false confidence, privacy.
-- Practical deployment model: human-in-the-loop, formative feedback only, transparent citations.
-
-## Conclusion
-
-- Summary of findings.
-- Implications for graduate-course support.
-- Future work: multilingual corpus, richer rubrics, integration with LMS and instructor dashboard.
+Conclusion: подвести итог по RQ и гипотезам, указать практическую ценность прототипа и направления дальнейшей работы.

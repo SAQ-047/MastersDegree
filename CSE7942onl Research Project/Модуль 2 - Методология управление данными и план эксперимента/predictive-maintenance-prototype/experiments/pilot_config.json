@@ -1,0 +1,33 @@
+{
+  "dataset": "data/raw/ai4i2020.csv",
+  "target": "Machine failure",
+  "excluded_columns_as_target_leakage": ["TWF", "HDF", "PWF", "OSF", "RNF"],
+  "features": [
+    "Air temperature [K]",
+    "Process temperature [K]",
+    "Rotational speed [rpm]",
+    "Torque [Nm]",
+    "Tool wear [min]",
+    "Type"
+  ],
+  "split": {
+    "method": "stratified_holdout",
+    "train_share": 0.7,
+    "random_seed": 42
+  },
+  "cost_assumption": {
+    "false_negative": 10,
+    "false_positive": 1
+  },
+  "pilot_models": [
+    "majority_zero",
+    "wear_or_torque_rule",
+    "weighted_logistic"
+  ],
+  "primary_metrics": [
+    "PR-AUC",
+    "F1",
+    "Recall@Precision>=0.50",
+    "expected_cost"
+  ]
+}

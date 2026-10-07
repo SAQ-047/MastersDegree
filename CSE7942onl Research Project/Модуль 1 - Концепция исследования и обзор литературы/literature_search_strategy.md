@@ -1,31 +1,17 @@
 # Стратегия поиска литературы
 
-## Базы и источники
+Тема: интерпретируемый cost-sensitive ML-прототип для прогнозирования отказов промышленного оборудования на табличных сенсорных данных.
 
-- ACL Anthology: статьи по LLM-as-judge, RAG и NLP-оцениванию.
-- ICLR / OpenReview: Self-RAG и современные подходы к retrieval-augmented generation.
-- NeurIPS Proceedings: фундаментальная работа по RAG.
-- ScienceDirect / Elsevier: Computers and Education: Artificial Intelligence, Learning and Individual Differences.
-- Springer Nature / npj Science of Learning: criterion-based grading.
-- Oxford Academic: практические исследования LLM-оценивания учебных заданий.
-- Google Scholar: forward/backward snowballing, проверка цитирований и смежных работ.
+Использованные базы и источники: IEEE Xplore, ACM Digital Library, ScienceDirect, SpringerLink, MDPI, DOAJ, DBLP, UCI Machine Learning Repository, Google Scholar.
 
-## Поисковые запросы
+Поисковые запросы:
 
-- `("large language model" OR LLM) AND ("automated grading" OR "assignment evaluator" OR "automatic scoring")`
-- `("rubric" OR "criterion-based") AND ("LLM" OR ChatGPT) AND ("feedback" OR grading)`
-- `("retrieval augmented generation" OR RAG) AND ("evaluation" OR faithfulness OR citation)`
-- `("automated feedback" AND "higher education" AND LLM)`
-- `("student responses" AND "chain-of-thought" AND "automatic scoring")`
-- `("LLM as judge" AND rubric AND "human alignment")`
+- `("predictive maintenance" OR PdM) AND ("machine learning" OR "supervised learning") AND ("Industry 4.0" OR manufacturing)`
+- `("predictive maintenance" AND "class imbalance") AND (SMOTE OR "cost-sensitive" OR "threshold")`
+- `("explainable AI" OR XAI OR SHAP) AND ("predictive maintenance" OR "condition-based maintenance")`
+- `("AI4I 2020" OR "predictive maintenance dataset") AND ("failure prediction" OR classification)`
+- `("failure prediction" AND maintenance) AND ("cost-oriented" OR "maintenance cost")`
 
-## Фильтры качества
+Фильтры качества: основной период 2021-2026; приоритет рецензируемым журналам и конференциям с DOI; для обзорных работ учитывались масштаб выборки, прозрачность протокола отбора и наличие ограничений. Более ранние источники оставлены только как методологическая база для XGBoost, SHAP и SMOTE.
 
-- Основной период: 2021-2026; фундаментальные работы раньше 2021 года включались только как теоретическая база.
-- Приоритет: peer-reviewed journal/conference papers with DOI, ACL Anthology, ICLR, NeurIPS, Elsevier, Nature/Springer, Oxford Academic.
-- Исключались нерецензируемые блоги, рекламные white papers и источники без проверяемых библиографических данных.
-- Для каждой выбранной работы проверялись: задача, метод, данные, метрики, ограничения и связь с предлагаемым исследованием.
-
-## Snowballing
-
-Обратный snowballing применялся от свежих работ по LLM-оцениванию к базовым работам по автоматическому оцениванию и RAG. Прямой snowballing применялся через Google Scholar и страницы издателей, чтобы найти свежие статьи 2024-2025 годов по образовательному применению LLM, RAG evaluation и rubric-based grading.
+Snowballing: применялся backward snowballing от свежих обзоров по PdM и XAI к работам по imbalanced learning, XGBoost и SHAP; forward snowballing применялся через DOI/DBLP/Google Scholar для поиска работ 2023-2025 годов, где обсуждаются cost-sensitive selection, explainability и открытые наборы данных.

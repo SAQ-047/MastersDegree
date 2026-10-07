@@ -1,0 +1,43 @@
+{
+  "dataset": {
+    "path": "data/raw/ai4i2020.csv",
+    "rows": 10000,
+    "features": [
+      "Air temperature [K]",
+      "Process temperature [K]",
+      "Rotational speed [rpm]",
+      "Torque [Nm]",
+      "Tool wear [min]",
+      "Type=H",
+      "Type=L",
+      "Type=M"
+    ],
+    "excluded_as_leakage": [
+      "TWF",
+      "HDF",
+      "PWF",
+      "OSF",
+      "RNF"
+    ],
+    "target": "Machine failure",
+    "positive_total": 339
+  },
+  "split": {
+    "seed": 42,
+    "train_rows": 6999,
+    "test_rows": 3001,
+    "train_positive": 237,
+    "test_positive": 102
+  },
+  "logistic": {
+    "threshold_selected_on_train": 0.88,
+    "epochs": 1400,
+    "learning_rate": 0.08,
+    "l2": 0.001
+  },
+  "cost_assumption": {
+    "false_negative": 10.0,
+    "false_positive": 1.0
+  },
+  "runtime_seconds": 20.239
+}

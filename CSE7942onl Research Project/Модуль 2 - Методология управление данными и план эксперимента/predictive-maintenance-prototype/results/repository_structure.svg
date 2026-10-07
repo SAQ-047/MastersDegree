@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="430" viewBox="0 0 900 430">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="25" y="25" width="850" height="380" rx="6" fill="#f7f7f7" stroke="#555"/>
+<text x="45" y="55" font-family="DejaVu Sans Mono, monospace" font-size="18" font-weight="700">Repository structure</text>
+<text x="55" y="88" font-family="DejaVu Sans Mono, monospace" font-size="17">predictive-maintenance-prototype/</text>
+<text x="83" y="111" font-family="DejaVu Sans Mono, monospace" font-size="17">data/</text>
+<text x="111" y="134" font-family="DejaVu Sans Mono, monospace" font-size="17">raw/ai4i2020.csv</text>
+<text x="111" y="157" font-family="DejaVu Sans Mono, monospace" font-size="17">processed/</text>
+<text x="83" y="180" font-family="DejaVu Sans Mono, monospace" font-size="17">src/pilot_experiment.py</text>
+<text x="83" y="203" font-family="DejaVu Sans Mono, monospace" font-size="17">experiments/pilot_config.json</text>
+<text x="83" y="226" font-family="DejaVu Sans Mono, monospace" font-size="17">results/pilot_metrics.csv</text>
+<text x="83" y="249" font-family="DejaVu Sans Mono, monospace" font-size="17">results/pilot_metrics.svg</text>
+<text x="83" y="272" font-family="DejaVu Sans Mono, monospace" font-size="17">results/pilot_metrics.png</text>
+<text x="83" y="295" font-family="DejaVu Sans Mono, monospace" font-size="17">results/environment.txt</text>
+<text x="83" y="318" font-family="DejaVu Sans Mono, monospace" font-size="17">README.md</text>
+<text x="83" y="341" font-family="DejaVu Sans Mono, monospace" font-size="17">requirements.txt</text>
+<text x="83" y="364" font-family="DejaVu Sans Mono, monospace" font-size="17">LICENSE</text>
+</svg>

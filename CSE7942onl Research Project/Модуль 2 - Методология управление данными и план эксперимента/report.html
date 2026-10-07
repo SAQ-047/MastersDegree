@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>CSE7942 M2 Research Project</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 1.7cm 1.6cm 1.6cm 1.8cm;
+    }
+    body {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      line-height: 1.12;
+      color: #111;
+      margin: 0;
+    }
+    h1 {
+      font-size: 16pt;
+      text-align: center;
+      margin: 0 0 10pt 0;
+      font-weight: 700;
+    }
+    h2 {
+      font-size: 13pt;
+      margin: 12pt 0 5pt 0;
+      font-weight: 700;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 12pt;
+      margin: 8pt 0 4pt 0;
+      font-weight: 700;
+    }
+    p {
+      margin: 0 0 6pt 0;
+      text-align: justify;
+      text-indent: 1.1cm;
+    }
+    p.no-indent, p.caption {
+      text-indent: 0;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 6pt 0 8pt 0;
+    }
+    th, td {
+      border: 1px solid #555;
+      padding: 3pt 4pt;
+      vertical-align: top;
+    }
+    th {
+      background: #eeeeee;
+      text-align: center;
+      font-weight: 700;
+    }
+    .title-table td {
+      font-size: 11pt;
+    }
+    .title-table td:first-child {
+      width: 33%;
+      font-weight: 700;
+      background: #f4f4f4;
+    }
+    .small {
+      font-size: 10.2pt;
+      line-height: 1.04;
+    }
+    .compact {
+      font-size: 9.2pt;
+      line-height: 1.02;
+    }
+    .caption {
+      font-size: 10.5pt;
+      text-align: center;
+      margin: 3pt 0 5pt 0;
+    }
+    .figure {
+      text-align: center;
+      margin: 6pt 0 8pt 0;
+      page-break-inside: avoid;
+    }
+    .repo-shot, .chart-shot {
+      border: 1px solid #777;
+      background: #f7f7f7;
+      padding: 8pt 10pt;
+      margin: 6pt auto 4pt auto;
+      width: 90%;
+      text-align: left;
+    }
+    .repo-shot pre, .chart-shot pre {
+      margin: 0;
+      font-family: "Courier New", monospace;
+      font-size: 10pt;
+      line-height: 1.08;
+      white-space: pre-wrap;
+    }
+    .design td {
+      text-align: center;
+      vertical-align: middle;
+      background: #fafafa;
+    }
+    .design .arrow {
+      width: 5%;
+      font-size: 16pt;
+      border-left: none;
+      border-right: none;
+      background: #fff;
+    }
+    ol {
+      margin: 3pt 0 8pt 22pt;
+      padding: 0;
+    }
+    li {
+      margin: 0 0 3pt 0;
+      text-align: justify;
+    }
+    .refs {
+      font-size: 10.5pt;
+      line-height: 1.05;
+    }
+    .refs p {
+      text-indent: 0;
+      text-align: left;
+      margin-bottom: 4pt;
+    }
+    code {
+      font-family: "Courier New", monospace;
+      font-size: 10pt;
+    }
+    .mono-table td {
+      font-family: "Courier New", monospace;
+      font-size: 9.6pt;
+      line-height: 1.08;
+      background: #f7f7f7;
+    }
+    .chart-table td {
+      font-family: "Courier New", monospace;
+      font-size: 9.4pt;
+    }
+  </style>
+</head>
+<body>
+  <h1>Отчет по модулю 2<br>«Методология, управление данными и план эксперимента»</h1>
+
+  <table class="title-table">
+    <tr><td>Дисциплина</td><td>CSE7942onl Research Project / Исследовательский проект</td></tr>
+    <tr><td>Модульное задание</td><td>М2 (Модуль 2). Методология, управление данными и план эксперимента</td></tr>
+    <tr><td>ФИО обучающегося</td><td>Бари Абылайхан</td></tr>
+    <tr><td>Группа / образовательная программа</td><td>7M06101 Software Engineering / __________________________________</td></tr>
+    <tr><td>Тема исследовательского проекта</td><td>Интерпретируемый cost-sensitive ML-прототип для прогнозирования отказов промышленного оборудования на табличных сенсорных данных</td></tr>
+    <tr><td>Ссылка на репозиторий</td><td>https://github.com/SAQ-047/MastersDegree</td></tr>
+    <tr><td>Дата сдачи</td><td>07.10.2026</td></tr>
+    <tr><td>Преподаватель</td><td>Нәлгожина Н.Ж., ассоциированный профессор</td></tr>
+  </table>
+
+  <p class="no-indent"><b>Краткая аннотация.</b> Во втором модуле уточнена методология исследования, описан план управления данными и артефактами, подготовлена структура репозитория проекта и проведен пилотный эксперимент на AI4I 2020 Predictive Maintenance Dataset. Исследование продолжает тему Модуля 1: проверяется, может ли интерпретируемый cost-sensitive подход повысить качество обнаружения редких отказов промышленного оборудования по сравнению с простыми baseline. Пилотный прогон не является финальным результатом исследования; его задача — проверить воспроизводимость загрузки данных, исключение признаков утечки, расчет метрик и пригодность выбранного experimental workflow.</p>
+
+  <h2>2.1 Методология исследования</h2>
+  <p>Метод исследования комбинированный: аналитический, прототипный и экспериментальный. Аналитическая часть нужна для связи RQ и гипотез из Модуля 1 с метриками и угрозами валидности. Прототипная часть предполагает создание воспроизводимого pipeline: загрузка данных, исключение leakage-признаков, подготовка признаков, обучение baseline, выбор порога, расчет метрик и сохранение результатов. Экспериментальная часть нужна для проверки H0/H1: сравнение моделей выполняется на одинаковом наборе данных и одинаковом split, а вывод формируется по PR-AUC, F1, Recall@Precision>=0.50 и expected cost.</p>
+  <p>RQ из Модуля 1 сохраняется: для прогнозирования отказов промышленного оборудования по табличным сенсорным данным повышает ли cost-sensitive gradient boosting с интерпретацией SHAP, по сравнению с пороговой эвристикой и взвешенной логистической регрессией, качество обнаружения редких отказов по PR-AUC, F1 и Recall@Precision>=0.50. Такой метод позволяет ответить на RQ, потому что он сравнивает не одну модель в изоляции, а три реально различающихся подхода: простое инженерное правило, линейный ML-baseline и более гибкую ансамблевую модель. Cost-sensitive постановка нужна из-за дисбаланса классов: в AI4I 2020 всего 339 failure cases из 10000 наблюдений, поэтому обычная accuracy может скрывать неспособность модели находить редкие отказы.</p>
+  <p>Доступные ресурсы достаточны для проекта семестрового масштаба. Данные представлены открытым CSV-файлом AI4I 2020; объем малый и подходит для локальных экспериментов. Для пилотного прогона использовался Python 3.14.7 и стандартная библиотека, чтобы проверить воспроизводимость даже в минимальном окружении. Для финального эксперимента планируется использовать Python, pandas, scikit-learn, scipy, matplotlib, XGBoost и SHAP. Вычислительная инфраструктура — локальный компьютер с Linux, CPU Intel Core i3-7100, 4 логическими CPU и 11 GiB RAM; для выбранного табличного датасета GPU не требуется.</p>
+
+  <p class="caption">Рисунок 1 — Дизайн исследования</p>
+  <table class="design small">
+    <tr>
+      <td><b>Вход</b><br>AI4I 2020 CSV<br>требования М1</td>
+      <td class="arrow">→</td>
+      <td><b>Подготовка</b><br>split, scaler,<br>leakage control</td>
+      <td class="arrow">→</td>
+      <td><b>Модели</b><br>rule baseline,<br>weighted LR,<br>cost-sensitive GB</td>
+      <td class="arrow">→</td>
+      <td><b>Оценка</b><br>PR-AUC, F1,<br>Recall@P>=0.50,<br>expected cost</td>
+      <td class="arrow">→</td>
+      <td><b>Выход</b><br>таблицы,<br>графики,<br>SHAP-анализ</td>
+    </tr>
+  </table>
+
+  <h2>2.2 Валидность и надежность</h2>
+  <table class="compact">
+    <tr><th>Угроза</th><th>Тип</th><th>Описание</th><th>Снижение риска</th></tr>
+    <tr>
+      <td>Утечка целевого признака</td>
+      <td>Внутренняя валидность</td>
+      <td>Колонки TWF, HDF, PWF, OSF и RNF являются типами отказов и почти напрямую объясняют Machine failure.</td>
+      <td>Исключить эти колонки из признаков; использовать только температуру, скорость, torque, tool wear и Type.</td>
+    </tr>
+    <tr>
+      <td>Дисбаланс классов</td>
+      <td>Внутренняя валидность</td>
+      <td>Отказы составляют около 3.39%; accuracy может быть высокой даже при нулевом recall.</td>
+      <td>Использовать PR-AUC, F1, Recall@Precision>=0.50, expected cost; применять stratified split и cost-sensitive обучение.</td>
+    </tr>
+    <tr>
+      <td>Синтетический характер AI4I</td>
+      <td>Внешняя валидность</td>
+      <td>Набор полезен для воспроизводимости, но не полностью отражает шум, смену режимов и неполноту реальных заводских данных.</td>
+      <td>Не делать выводов о готовности к промышленному внедрению; явно описать границы переносимости и проверить future work на реальных данных.</td>
+    </tr>
+    <tr>
+      <td>Случайность split и обучения</td>
+      <td>Надежность</td>
+      <td>Один holdout split может дать случайно завышенный или заниженный результат.</td>
+      <td>Зафиксировать seed; в финальном эксперименте использовать repeated stratified splits или bootstrap confidence intervals.</td>
+    </tr>
+    <tr>
+      <td>Выбор порога на test</td>
+      <td>Внутренняя валидность</td>
+      <td>Если threshold подбирается на test, результат становится оптимистичным.</td>
+      <td>Подбирать threshold только на train/validation; test использовать один раз для финального сравнения.</td>
+    </tr>
+  </table>
+
+  <h2>2.3 Data Management Plan</h2>
+  <p>Артефакты проекта разделены на данные, код, конфигурации, результаты и документацию. Исходные данные хранятся в <code>data/raw/ai4i2020.csv</code>. Подготовленные split и промежуточные feature tables будут храниться в <code>data/processed/</code>. Код экспериментов находится в <code>src/</code>, конфигурации — в <code>experiments/</code>, результаты — в <code>results/</code>. Для пилотного прогона уже сохранены <code>pilot_metrics.csv</code>, <code>pilot_summary.json</code>, <code>pilot_metrics.png</code>, <code>repository_structure.png</code> и <code>environment.txt</code>.</p>
+  <p>Источник данных — AI4I 2020 Predictive Maintenance Dataset, автор Stephan Matzka, UCI Machine Learning Repository, DOI 10.24432/C5HS5C. Датасет имеет лицензию CC BY 4.0; поэтому при использовании сохраняется ссылка на источник и DOI. В локальный репозиторий добавлена CSV-копия для воспроизводимости пилота. Если объем данных в следующих модулях увеличится, будет применяться DVC или внешнее хранилище с контрольными суммами; для текущего файла объем около 522 KB, поэтому Git допустим.</p>
+  <p>Версионирование выполняется через Git. Репозиторий содержит README с описанием структуры, командой запуска пилота и замечанием о leakage control. Для окружения указан <code>requirements.txt</code>; текущий пилот работает на стандартной библиотеке Python, а финальный эксперимент будет использовать pandas, scikit-learn, scipy, matplotlib, XGBoost и SHAP. Этические и правовые риски низкие: AI4I 2020 является синтетическим промышленным набором, персональные данные отсутствуют, согласие участников и анонимизация не требуются. Тем не менее в отчете не заявляется применимость к конкретному предприятию без дополнительной проверки на реальных данных.</p>
+  <p>Предлагаемая лицензия для собственного кода и документации — MIT License: она разрешает воспроизведение и модификацию экспериментов, что соответствует цели открытой исследовательской работы. Для графиков, таблиц и текстового описания можно использовать CC BY 4.0, так как это совместимо с академическим цитированием. Лицензия датасета не меняется: AI4I 2020 остается под условиями исходного источника.</p>
+
+  <h2>2.4 Репозиторий проекта</h2>
+  <p>Репозиторий проекта расположен по адресу: <code>https://github.com/SAQ-047/MastersDegree</code>. Рабочая структура для данного исследования находится в каталоге <code>CSE7942onl Research Project/Модуль 2 - Методология управление данными и план эксперимента/predictive-maintenance-prototype/</code>. Внутри подготовлены каталоги <code>data/</code>, <code>src/</code>, <code>experiments/</code> и <code>results/</code>, а также README, requirements и LICENSE. Команда запуска пилота: <code>python3 src/pilot_experiment.py</code>.</p>
+  <div class="figure">
+    <table class="mono-table">
+      <tr><td>
+        predictive-maintenance-prototype/<br>
+        &nbsp;&nbsp;data/<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;raw/ai4i2020.csv<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;processed/<br>
+        &nbsp;&nbsp;src/pilot_experiment.py<br>
+        &nbsp;&nbsp;experiments/pilot_config.json<br>
+        &nbsp;&nbsp;results/pilot_metrics.csv<br>
+        &nbsp;&nbsp;results/pilot_summary.json<br>
+        &nbsp;&nbsp;results/environment.txt<br>
+        &nbsp;&nbsp;README.md<br>
+        &nbsp;&nbsp;requirements.txt<br>
+        &nbsp;&nbsp;LICENSE
+      </td></tr>
+    </table>
+  </div>
+  <p class="caption">Рисунок 2 — Скриншот структуры репозитория проекта</p>
+
+  <h2>2.5 План эксперимента</h2>
+  <p>Основная экспериментальная единица — запись работы оборудования из AI4I 2020. Целевая переменная — Machine failure. Процедура сбора данных в рамках проекта состоит не в полевом сборе, а в воспроизводимом получении открытого датасета, фиксации версии CSV, документировании лицензии и подготовке train/test split. Для финального сравнения планируется stratified split 70/30 с фиксированным seed, а также bootstrap over test rows для confidence intervals. Если позволит время, будет добавлена repeated stratified validation с несколькими seed.</p>
+  <table class="compact">
+    <tr><th>Тип переменной</th><th>Переменные</th><th>Роль в эксперименте</th></tr>
+    <tr><td>Независимая</td><td>Тип метода: threshold rule, weighted logistic regression, cost-sensitive gradient boosting</td><td>Главный фактор сравнения, связанный с RQ и H0/H1.</td></tr>
+    <tr><td>Зависимая</td><td>PR-AUC, F1, precision, recall, Recall@Precision>=0.50, expected cost, время обучения/инференса</td><td>Показывают качество обнаружения редких отказов и практическую цену ошибок.</td></tr>
+    <tr><td>Контролируемая</td><td>Датасет, split, seed, набор признаков, исключенные leakage-колонки, способ стандартизации, метрика выбора threshold</td><td>Снижают риск нечестного сравнения моделей.</td></tr>
+  </table>
+  <p>Baseline 1 — majority-zero classifier, который всегда предсказывает отсутствие отказа. Он нужен как sanity check: высокая accuracy такого baseline показывает, почему accuracy нельзя считать основной метрикой. Baseline 2 — инженерное правило <code>Tool wear >= 200 OR Torque >= 55</code>, которое отражает понятную эвристику риска. Baseline 3 — weighted logistic regression как линейная ML-модель с учетом дисбаланса. Основной метод будущего финального эксперимента — cost-sensitive gradient boosting; он должен лучше моделировать нелинейную связь температуры, скорости, torque и износа инструмента.</p>
+  <p>Статистическая проверка: для сравнения PR-AUC и F1 между моделями будет применен paired bootstrap по строкам test split с 1000 повторов и 95% confidence interval для разницы метрик. Уровень значимости — α = 0.05. Для expected cost будет оцениваться bootstrap interval разницы стоимости, а размер эффекта будет описан как абсолютное изменение метрики и относительное снижение expected cost по сравнению с baseline. H1 будет поддержана, если cost-sensitive gradient boosting улучшит хотя бы одну основную метрику и не ухудшит expected cost относительно weighted logistic regression.</p>
+
+  <h2>2.6 Пилотный эксперимент</h2>
+  <p>Пилотный эксперимент проверял не финальную модель gradient boosting, а минимальный воспроизводимый workflow: загрузка CSV, исключение leakage-признаков, stratified split, обучение weighted logistic regression без внешних библиотек, расчет метрик и сохранение результатов. Данные: 10000 строк, 339 отказов, train 6999 строк с 237 отказами и test 3001 строка со 102 отказами. Признаки: Air temperature, Process temperature, Rotational speed, Torque, Tool wear и one-hot Type. Колонки TWF, HDF, PWF, OSF, RNF исключены как leakage.</p>
+  <p>Окружение пилота: Linux 7.2.4 arch1-2 x86_64, Python 3.14.7, стандартная библиотека Python; CPU Intel Core i3-7100, 4 logical CPU, 11 GiB RAM. Параметры запуска: <code>seed=42</code>, <code>train_share=0.70</code>, <code>FN cost=10</code>, <code>FP cost=1</code>, weighted logistic regression trained for 1400 epochs, learning rate 0.08, L2 0.001. Порог weighted logistic был выбран на train и составил 0.88.</p>
+  <p class="caption">Таблица 2 — Предварительные результаты пилотного эксперимента на test split</p>
+  <table class="compact">
+    <tr><th>Модель</th><th>TP</th><th>FP</th><th>TN</th><th>FN</th><th>Precision</th><th>Recall</th><th>F1</th><th>PR-AUC</th><th>Expected cost</th></tr>
+    <tr><td>majority_zero</td><td>0</td><td>0</td><td>2899</td><td>102</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.034</td><td>0.340</td></tr>
+    <tr><td>wear_or_torque_rule</td><td>69</td><td>350</td><td>2549</td><td>33</td><td>0.165</td><td>0.676</td><td>0.265</td><td>0.122</td><td>0.227</td></tr>
+    <tr><td>weighted_logistic</td><td>43</td><td>60</td><td>2839</td><td>59</td><td>0.417</td><td>0.422</td><td>0.420</td><td>0.425</td><td>0.217</td></tr>
+  </table>
+  <div class="figure">
+    <table class="chart-table compact">
+      <tr><th>Метрика</th><th>majority_zero</th><th>wear_or_torque_rule</th><th>weighted_logistic</th></tr>
+      <tr><td>Precision</td><td>0.000</td><td>0.165 ####</td><td>0.417 ##########</td></tr>
+      <tr><td>Recall</td><td>0.000</td><td>0.676 ################</td><td>0.422 ##########</td></tr>
+      <tr><td>F1</td><td>0.000</td><td>0.265 ######</td><td>0.420 ##########</td></tr>
+      <tr><td>PR-AUC</td><td>0.034 #</td><td>0.122 ###</td><td>0.425 ##########</td></tr>
+    </table>
+  </div>
+  <p class="caption">Рисунок 3 — Сводная диаграмма метрик пилотного эксперимента</p>
+  <p>Пилот показывает ожидаемую картину. Majority baseline имеет accuracy около 0.966, но полностью пропускает отказы, поэтому бесполезен для RQ. Эвристика по torque и tool wear находит больше отказов, но дает 350 ложных тревог и низкую precision. Weighted logistic уменьшает число ложных тревог, повышает F1 до 0.420 и снижает expected cost до 0.217, но recall остается ограниченным. Это подтверждает, что финальный эксперимент должен искать лучший precision-recall trade-off через cost-sensitive gradient boosting и threshold policy. Предварительные результаты не трактуются как доказательство H1; они показывают, что pipeline работает и что метрики действительно чувствительны к различию моделей.</p>
+
+  <h2>Приложение A. Воспроизводимость пилота</h2>
+  <p>Для воспроизведения пилотного эксперимента достаточно перейти в каталог проекта и выполнить команду <code>python3 src/pilot_experiment.py</code>. Скрипт не требует внешних библиотек и поэтому служит минимальной проверкой того, что структура репозитория, путь к данным и процедура расчета метрик не зависят от локально установленных ML-пакетов. В финальном эксперименте реализация моделей будет расширена, но входные данные, исключение leakage-колонок, split и формат выходных таблиц сохраняются.</p>
+  <table class="compact">
+    <tr><th>Артефакт</th><th>Назначение</th><th>Проверка воспроизводимости</th></tr>
+    <tr><td><code>data/raw/ai4i2020.csv</code></td><td>Исходный CSV AI4I 2020</td><td>Файл фиксируется в Git; источник и DOI указаны в отчете.</td></tr>
+    <tr><td><code>experiments/pilot_config.json</code></td><td>Параметры split, признаки, target, cost assumption</td><td>Позволяет сверить, что test не использовался для выбора признаков.</td></tr>
+    <tr><td><code>src/pilot_experiment.py</code></td><td>Код загрузки данных, обучения и расчета метрик</td><td>Повторный запуск обновляет <code>results/</code> теми же значениями при seed=42.</td></tr>
+    <tr><td><code>results/pilot_metrics.csv</code></td><td>Таблица предварительных результатов</td><td>Значения совпадают с таблицей 2 в отчете.</td></tr>
+    <tr><td><code>results/environment.txt</code></td><td>ОС, Python, seed, стоимость ошибок</td><td>Фиксирует параметры окружения, влияющие на воспроизведение.</td></tr>
+  </table>
+  <p>Критерий успешного воспроизведения пилота: скрипт завершается без ошибок, создает <code>pilot_summary.json</code> и <code>pilot_metrics.csv</code>, а для weighted logistic regression получаются F1 около 0.420 и expected cost около 0.217 на test split. Небольшие отличия в последнем знаке возможны только при изменении версии Python или параметров обучения; изменение seed или split должно фиксироваться в конфигурации и не смешиваться с исходным результатом.</p>
+
+  <h2>Приложение B. План финального прогона</h2>
+  <p>Финальный эксперимент в Модуле 3 будет строиться как расширение пилотного workflow, а не как отдельный несвязанный notebook. Это снижает риск расхождения между методологией, кодом и результатами. Основное изменение относительно пилота — добавление cost-sensitive gradient boosting и SHAP-интерпретации; процедура split, leakage control и формат выходных метрик сохраняются.</p>
+  <ol>
+    <li>Проверить схему CSV: наличие всех ожидаемых колонок, отсутствие пропусков, корректные типы данных и совпадение количества строк с зафиксированной версией AI4I 2020.</li>
+    <li>Исключить идентификаторы <code>UDI</code>, <code>Product ID</code> и leakage-колонки <code>TWF/HDF/PWF/OSF/RNF</code>; сохранить список использованных признаков в конфигурации.</li>
+    <li>Создать stratified train/test split с seed=42; threshold подбирать только на train или validation, не на test.</li>
+    <li>Обучить majority-zero, wear-or-torque rule, weighted logistic regression и cost-sensitive gradient boosting.</li>
+    <li>Рассчитать PR-AUC, F1, precision, recall, Recall@Precision>=0.50, expected cost и confusion matrix для каждой модели.</li>
+    <li>Провести paired bootstrap по test rows для разницы метрик; сохранить confidence intervals и размер эффекта.</li>
+    <li>Построить SHAP summary для финальной модели и отдельно разобрать false negative / false positive cases.</li>
+    <li>Сохранить все таблицы и графики в <code>results/</code>, а команды запуска и версии библиотек — в README и environment file.</li>
+  </ol>
+  <table class="compact">
+    <tr><th>Контроль качества</th><th>Критерий приемлемости</th><th>Действие при нарушении</th></tr>
+    <tr><td>Данные</td><td>Нет пропусков; доля failure близка к 3.39%; leakage-колонки исключены</td><td>Остановить эксперимент и обновить data validation report.</td></tr>
+    <tr><td>Метрики</td><td>Accuracy не используется как основная метрика; PR-AUC и F1 рассчитаны для всех моделей</td><td>Пересчитать результаты единым скриптом и заменить ручные таблицы.</td></tr>
+    <tr><td>Threshold</td><td>Порог выбран до оценки на test split</td><td>Повторить split/evaluation, если test был использован для подбора.</td></tr>
+    <tr><td>Статистика</td><td>Для основной разницы метрик есть 95% bootstrap interval</td><td>Не формулировать вывод по H1 до получения интервала.</td></tr>
+    <tr><td>Интерпретация</td><td>Для top features есть SHAP-график и текстовое объяснение</td><td>Отложить claims о практической объяснимости модели.</td></tr>
+  </table>
+  <p>Такой план делает эксперимент проверяемым: каждое утверждение будущей статьи должно соответствовать файлу в <code>results/</code> или строке конфигурации. Если cost-sensitive gradient boosting улучшит F1, но резко ухудшит precision или expected cost, результат будет описан как trade-off, а не как однозначное подтверждение H1. Если улучшение будет малым или нестабильным по bootstrap interval, H0 не будет отвергаться.</p>
+
+  <h2>Список литературы</h2>
+  <div class="refs">
+    <p>[1] S. Matzka, “AI4I 2020 Predictive Maintenance Dataset,” UCI Machine Learning Repository, 2020, doi: 10.24432/C5HS5C.</p>
+    <p>[2] D. Guidotti, L. Pandolfo, and L. Pulina, “A Systematic Literature Review of Supervised Machine Learning Techniques for Predictive Maintenance in Industry 4.0,” <i>IEEE Access</i>, vol. 13, pp. 102479-102504, 2025, doi: 10.1109/ACCESS.2025.3578686.</p>
+    <p>[3] J. Sharma, M. L. Mittal, and G. Soni, “Condition-based maintenance using machine learning and role of interpretability: a review,” <i>International Journal of System Assurance Engineering and Management</i>, vol. 15, no. 4, pp. 1345-1360, 2024, doi: 10.1007/s13198-022-01843-7.</p>
+    <p>[4] A. M. R. Tortora, C. R. Veneroso, V. Di Pasquale, S. Riemma, and R. Iannone, “Machine Learning for failure prediction: A cost-oriented model selection,” <i>Procedia Computer Science</i>, vol. 232, pp. 3195-3205, 2024, doi: 10.1016/j.procs.2024.02.135.</p>
+    <p>[5] S. M. Lundberg and S.-I. Lee, “A Unified Approach to Interpreting Model Predictions,” in <i>Advances in Neural Information Processing Systems</i>, vol. 30, 2017.</p>
+    <p>[6] T. Chen and C. Guestrin, “XGBoost: A Scalable Tree Boosting System,” in <i>Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining</i>, 2016, pp. 785-794, doi: 10.1145/2939672.2939785.</p>
+  </div>
+
+  <h2>Декларация об использовании ИИ</h2>
+  <p>При подготовке текста использовался ChatGPT (OpenAI) как инструмент для структурирования черновика, языковой редактуры, подготовки вспомогательного кода и проверки соответствия пунктам задания. Источники, данные и результаты пилотного эксперимента не генерировались искусственным интеллектом: датасет взят из открытого репозитория UCI, а метрики получены запуском скрипта <code>src/pilot_experiment.py</code>. Ответственность за итоговый текст, код, ссылки и интерпретацию результатов остается за автором работы.</p>
+</body>
+</html>
