@@ -6,6 +6,9 @@
 
 - `report.html` - общий отчет по модулю.
 - `report.pdf` - PDF-версия отчета после конвертации.
+- `presentation.pptx` - презентация по модулю.
+- `presentation.pdf` - PDF-версия презентации.
+- `presentation_outline.md` - структура слайдов.
 - `requirements_engineering_summary.md` - краткая теоретическая часть.
 - `mini_srs.md` - практический пример мини-спецификации требований.
 - `traceability_matrix.csv` - матрица трассируемости требований.
