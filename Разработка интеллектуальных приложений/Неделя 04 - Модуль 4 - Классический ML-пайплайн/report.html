@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Модуль 4. Классический ML-пайплайн</title>
+  <style>
+    @page { size: A4; margin: 18mm; }
+    body { font-family: "Times New Roman", Times, serif; color: #000000; line-height: 1.35; }
+    h1, h2, h3 { font-family: "Times New Roman", Times, serif; color: #000000; }
+    h1 { font-size: 22pt; margin: 0 0 12px; }
+    h2 { font-size: 16pt; margin: 20px 0 8px; border-bottom: 1px solid #000000; padding-bottom: 4px; }
+    h3 { font-size: 12.5pt; margin: 13px 0 6px; }
+    p { margin: 7px 0; text-align: justify; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 9.4pt; }
+    th, td { border: 1px solid #000000; padding: 5px 6px; vertical-align: top; background: #ffffff; }
+    th { font-weight: 700; text-align: center; }
+    a { color: #000000; text-decoration: none; }
+    code { font-family: "Times New Roman", Times, serif; }
+    .meta { margin: 12px 0 18px; }
+    .page-break { page-break-before: always; }
+    .nowrap { white-space: nowrap; }
+    .metrics-table { font-size: 9pt; }
+    .metrics-table td, .metrics-table th { text-align: center; }
+    .metrics-table td:first-child { text-align: left; }
+  </style>
+</head>
+<body>
+  <h1>Модульное задание 4</h1>
+  <div class="meta">
+    <p><strong>Дисциплина:</strong> Разработка интеллектуальных приложений</p>
+    <p><strong>Неделя:</strong> 4. <strong>Модуль:</strong> Классический ML-пайплайн</p>
+    <p><strong>Тема прототипа:</strong> интеллектуальная система предиктивного обслуживания промышленного оборудования</p>
+    <p><strong>Датасет:</strong> AI4I 2020 Predictive Maintenance Dataset, файл <code>ai4i2020.csv</code>.</p>
+  </div>
+
+  <h2>Часть 1. Baseline на открытых данных</h2>
+  <p>Целевая задача - бинарная классификация отказа оборудования по признаку <code>Machine failure</code>. Рабочая копия датасета взята из Kaggle, исходное описание датасета доступно в UCI Machine Learning Repository [1; 2]. Датасет содержит 10000 строк, в локальной копии 339 строк относятся к отказам, что дает выраженный дисбаланс классов: 3.39% отказов и 96.61% нормальных состояний.</p>
+
+  <table>
+    <tr><th>Этап</th><th>Решение</th></tr>
+    <tr><td>Split</td><td>Использован ранее зафиксированный стратифицированный split: train - 7000 строк и 237 отказов; validation - 1500 строк и 51 отказ; test - 1500 строк и 51 отказ.</td></tr>
+    <tr><td>Целевая переменная</td><td><code>Machine failure</code>.</td></tr>
+    <tr><td>Признаки</td><td><code>Type</code>, <code>Air temperature [K]</code>, <code>Process temperature [K]</code>, <code>Rotational speed [rpm]</code>, <code>Torque [Nm]</code>, <code>Tool wear [min]</code>.</td></tr>
+    <tr><td>Исключенные поля</td><td><code>UDI</code>, <code>Product ID</code>, <code>Machine failure</code>, <code>TWF</code>, <code>HDF</code>, <code>PWF</code>, <code>OSF</code>, <code>RNF</code>. Метки типов отказа не используются как входные признаки, чтобы избежать утечки целевого признака.</td></tr>
+    <tr><td>Preprocessing</td><td><code>Type</code> закодирован one-hot представлением; числовые признаки стандартизированы по среднему и стандартному отклонению train-части.</td></tr>
+    <tr><td>ML-baseline</td><td>Weighted logistic regression как классическая линейная модель для бинарной классификации. Вес положительного класса задан по дисбалансу train-части; threshold выбран на validation по F1.</td></tr>
+    <tr><td>Простая эвристика</td><td><code>Tool wear [min] >= 200 OR Torque [Nm] >= 55</code>. Эвристика отражает идею, что высокий износ и высокий крутящий момент повышают риск отказа.</td></tr>
+  </table>
+
+  <h3>Метрики на test</h3>
+  <p>P - precision, R - recall, Acc - accuracy.</p>
+  <table class="metrics-table">
+    <tr>
+      <th>Model</th><th>Test metrics</th>
+    </tr>
+    <tr>
+      <td>Majority</td><td>P = 0.000; R = 0.000; F1 = 0.000; Acc = 0.966</td>
+    </tr>
+    <tr>
+      <td>Heuristic</td><td>P = 0.195; R = 0.765; F1 = 0.311; Acc = 0.885</td>
+    </tr>
+    <tr>
+      <td>Logistic regression</td><td>P = 0.413; R = 0.510; F1 = 0.456; Acc = 0.959</td>
+    </tr>
+  </table>
+
+  <p>Majority baseline показывает высокую accuracy, но полностью бесполезен для отказов: recall и F1 равны нулю. Поэтому accuracy не должна быть основной метрикой в этой задаче. Для редкого класса важнее precision, recall, F1 и confusion matrix.</p>
+
+  <p>Простая эвристика находит 39 из 51 отказа, поэтому recall высокий: 0.765. Ее слабое место - 161 ложная тревога, из-за чего precision равен 0.195. В промышленной эксплуатации такой режим может привести к лишним остановкам и проверкам оборудования.</p>
+
+  <p>Weighted logistic regression на test дает F1 = 0.456 против F1 = 0.311 у эвристики. Модель снижает число ложных тревог со 161 до 37 и повышает precision с 0.195 до 0.413. Recall при этом ниже: 0.510 против 0.765. Это показывает стандартный компромисс между пропущенными отказами и ложными тревогами. Для реального внедрения threshold нужно выбирать не только по F1, но и по стоимости пропущенного отказа и стоимости профилактической остановки.</p>
+
+  <div class="page-break"></div>
+  <h2>Часть 2. Выбор модели и признаков для табличных задач</h2>
+  <p>В табличных задачах качество решения часто определяется не сложностью алгоритма, а правильной постановкой признакового пространства. До выбора модели нужно определить момент предсказания: какие поля известны до события, какие появляются после него, а какие являются техническими идентификаторами. Если это не сделать, модель может получить информацию из будущего и показать завышенное качество. Для задачи предиктивного обслуживания входными признаками должны быть параметры режима оборудования, а не уже сформированные метки отказа.</p>
+
+  <p>Первое правило отбора признаков - удалить явную утечку. В AI4I 2020 признаки <code>TWF</code>, <code>HDF</code>, <code>PWF</code>, <code>OSF</code>, <code>RNF</code> описывают типы отказов. Они полезны для анализа причин, но не подходят как входы для бинарного предсказания <code>Machine failure</code>. Второе правило - осторожно относиться к идентификаторам. <code>UDI</code> и <code>Product ID</code> могут случайно связаться с порядком строк или серией изделия, но такая связь не является устойчивым промышленным законом. Поэтому в baseline оставлены только физически интерпретируемые признаки: тип изделия, температуры, скорость вращения, torque и tool wear.</p>
+
+  <p>Для классического baseline удобно начинать с простой линейной модели. Логистическая регрессия в scikit-learn описывается как линейная модель для классификации [4]. Она быстро обучается, хорошо воспроизводится, позволяет оценивать вероятность класса и объяснять направление влияния признаков через коэффициенты. Для производственного прототипа это важно: инженер или аналитик должен понимать, почему модель реагирует на рост torque, износа или температуры.</p>
+
+  <p>Линейная модель достаточна, когда зависимость между признаками и целевой переменной близка к монотонной или аддитивной. Например, если риск отказа в среднем растет вместе с износом инструмента и крутящим моментом, логистическая регрессия может дать разумный baseline. Она также подходит, когда данных немного, нужна простая проверка гипотезы, требуется интерпретируемость или система должна работать с ограниченными ресурсами. В таких условиях более сложная модель может дать небольшой выигрыш, но добавить лишнюю сложность сопровождения.</p>
+
+  <p>Однако табличные промышленные данные часто содержат нелинейные зависимости. Отказ может появляться не из-за одного признака, а из-за сочетания высокой нагрузки, скорости, температуры и накопленного износа. В этом случае линейная модель видит только отдельные направления влияния, если специально не добавить взаимодействия. Деревья решений, случайный лес и градиентный бустинг лучше работают с порогами и комбинациями признаков. Breiman описывает случайный лес как ансамбль деревьев, где каждое дерево строится с элементом случайности [8]; такие модели часто сильны именно на табличных данных с нелинейными зависимостями.</p>
+
+  <p>Feature engineering зависит от выбранной модели. Для линейных моделей полезны стандартизация числовых признаков и one-hot encoding категорий. Документация scikit-learn указывает, что one-hot encoding нужен для передачи категориальных данных многим оценивателям, включая линейные модели [5], а стандартизация помогает, когда признаки имеют разные масштабы [6]. Для деревьев масштабирование обычно менее критично, зато могут быть полезны понятные инженерные признаки: разница температур, приближенная мощность, произведение torque и tool wear, бинарные индикаторы зон риска.</p>
+
+  <p>При дисбалансе классов выбор метрики становится частью постановки задачи. Accuracy может выглядеть высокой даже для модели, которая никогда не предсказывает отказ. Поэтому для AI4I 2020 используются precision, recall и F1. F1 является гармоническим средним precision и recall [7], поэтому удобен для сравнения baseline, когда важны оба типа ошибок. В промышленной системе итоговый threshold желательно выбирать не только по F1, но и по экономике: цена пропущенного отказа обычно выше цены проверки, но слишком много ложных тревог тоже разрушает доверие к системе.</p>
+
+  <p>Практический порядок выбора модели можно сформулировать так: сначала построить простую эвристику, затем линейный baseline, потом проверить нелинейные модели и сравнить их на одном split. Если линейная модель уже дает приемлемый F1, стабильна на validation и объяснима для предметной области, ее можно оставить как первый рабочий вариант. Если ошибка связана с комбинациями режимов и порогами, следует переходить к деревьям или ансамблям и дополнительно контролировать переобучение. В текущем baseline weighted logistic regression улучшила F1 по сравнению с эвристикой, но снижение recall показывает, что для финального прототипа стоит проверить более гибкие табличные модели.</p>
+
+  <h2>Источники</h2>
+  <ol>
+    <li>UCI Machine Learning Repository. AI4I 2020 Predictive Maintenance Dataset. <a href="https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset">https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset</a></li>
+    <li>Kaggle. Predictive Maintenance Dataset (AI4I 2020). <a href="https://www.kaggle.com/datasets/stephanmatzka/predictive-maintenance-dataset-ai4i-2020">https://www.kaggle.com/datasets/stephanmatzka/predictive-maintenance-dataset-ai4i-2020</a></li>
+    <li>S. Matzka. Explainable Artificial Intelligence for Predictive Maintenance Applications. AI4I 2020. <a href="https://doi.org/10.1109/AI4I49448.2020.00023">https://doi.org/10.1109/AI4I49448.2020.00023</a></li>
+    <li>scikit-learn documentation. LogisticRegression. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html">https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html</a></li>
+    <li>scikit-learn documentation. OneHotEncoder. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html">https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html</a></li>
+    <li>scikit-learn documentation. StandardScaler. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html">https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html</a></li>
+    <li>scikit-learn documentation. F1 score. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.f1_score.html">https://scikit-learn.org/stable/modules/generated/sklearn.metrics.f1_score.html</a></li>
+    <li>L. Breiman. Random Forests. Machine Learning, 45, 5-32, 2001. <a href="https://doi.org/10.1023/A:1010933404324">https://doi.org/10.1023/A:1010933404324</a></li>
+    <li>T. Hastie, R. Tibshirani, J. Friedman. The Elements of Statistical Learning. <a href="https://link.springer.com/book/10.1007/978-0-387-21606-5">https://link.springer.com/book/10.1007/978-0-387-21606-5</a></li>
+  </ol>
+</body>
+</html>

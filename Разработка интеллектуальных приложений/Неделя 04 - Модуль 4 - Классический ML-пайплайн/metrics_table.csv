@@ -1,0 +1,4 @@
+Model;TP;FP;FN;TN;Precision;Recall;F1;Accuracy
+Majority class;0;0;51;1449;0.000;0.000;0.000;0.966
+Simple heuristic;39;161;12;1288;0.195;0.765;0.311;0.885
+Weighted logistic regression;26;37;25;1412;0.413;0.510;0.456;0.959
