@@ -1,0 +1,49 @@
+CSE7942 Research Project CI
+Step 1: python3 -m unittest discover -s tests
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+OK
+Step 2: python3 src/run_experiment.py
+{
+  "git_sha": "25cfd53",
+  "python": "3.14.7",
+  "platform": "Linux-7.2.4-arch1-2-x86_64-with-glibc2.44",
+  "dataset": {
+    "rows": 10000,
+    "positive_total": 339,
+    "positive_rate": 0.0339,
+    "features": [
+      "Air temperature [K]",
+      "Process temperature [K]",
+      "Rotational speed [rpm]",
+      "Torque [Nm]",
+      "Tool wear [min]",
+      "Type=H",
+      "Type=L",
+      "Type=M"
+    ],
+    "excluded_as_leakage": [
+      "TWF",
+      "HDF",
+      "PWF",
+      "OSF",
+      "RNF"
+    ]
+  },
+  "split": {
+    "seed": 42,
+    "train_rows": 6999,
+    "test_rows": 3001,
+    "train_positive": 237,
+    "test_positive": 102
+  },
+  "model_parameters": {
+    "weighted_logistic_threshold": 0.88,
+    "boosting_estimators": 55,
+    "boosting_learning_rate": 0.32,
+    "boosting_threshold": 0.75
+  },
+  "runtime_seconds": 46.015
+}

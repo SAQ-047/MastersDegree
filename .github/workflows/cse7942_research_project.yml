@@ -1,0 +1,24 @@
+name: CSE7942 Research Project
+
+on:
+  push:
+    paths:
+      - 'CSE7942onl Research Project/Модуль 3 - Результаты исследования и черновик статьи/**'
+      - '.github/workflows/cse7942_research_project.yml'
+  pull_request:
+    paths:
+      - 'CSE7942onl Research Project/Модуль 3 - Результаты исследования и черновик статьи/**'
+      - '.github/workflows/cse7942_research_project.yml'
+
+jobs:
+  test-and-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run unit tests
+        run: python3 -m unittest discover -s "CSE7942onl Research Project/Модуль 3 - Результаты исследования и черновик статьи/predictive-maintenance-prototype/tests"
+      - name: Run final experiment
+        run: python3 "CSE7942onl Research Project/Модуль 3 - Результаты исследования и черновик статьи/predictive-maintenance-prototype/src/run_experiment.py"
