@@ -1,0 +1,30 @@
+{
+  "final_metrics.csv_matches_coursework": true,
+  "bootstrap_differences.csv_matches_coursework": true,
+  "descriptive_stats.csv_matches_coursework": true,
+  "pdf_pages": 12,
+  "abstract_characters": 1306,
+  "dataset_sha256": "dc6630cd9b1f0f853922fad78a1b6436570d3f1ec863f1dd5c4340ac56bc8a8e",
+  "canonical_UCI_csv_byte_match": true,
+  "existing_unit_tests_passed": 4,
+  "sole_author": "Abylaikhan Bari",
+  "pdf_fonts": [
+    "BAAAAA+LibertinusSans-Bold",
+    "CAAAAA+AppleSymbols",
+    "DAAAAA+LibertinusSerif-Regular",
+    "EAAAAA+LibertinusSerif-Italic",
+    "FAAAAA+LibertinusSerif-Bold"
+  ],
+  "files": {
+    "2026-Bari-IHCAIS-CEUR.pdf": {
+      "bytes": 423003,
+      "sha256": "a47fee09b77d2fb77ec3dc7bf1ddc5854be688dcc0ce1251b361a52493f35faf"
+    },
+    "2026-Bari-IHCAIS-CEUR.docx": {
+      "bytes": 3024057,
+      "sha256": "b57fae7bb11cf0d8c1005ba7a7210b0380039f7b4193e0cabcb80615160a6b66"
+    }
+  },
+  "cmt_downloads_match_local_files": true,
+  "submitted_paper_id": 10
+}

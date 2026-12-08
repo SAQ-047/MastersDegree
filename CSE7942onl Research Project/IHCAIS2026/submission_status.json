@@ -1,0 +1,34 @@
+{
+  "conference": "IHCAIS2026",
+  "url": "https://cmt3.research.microsoft.com/IHCAIS2026/Submission/Summary/10",
+  "submitted": true,
+  "paper_id": 10,
+  "title_and_abstract_filled": true,
+  "abstract_characters": 1306,
+  "authors": [
+    "Abylaikhan Bari"
+  ],
+  "organization": "Satbayev University",
+  "files_uploaded": [
+    "2026-Bari-IHCAIS-CEUR.docx",
+    "2026-Bari-IHCAIS-CEUR.pdf"
+  ],
+  "next_step": "Await the conference review decision.",
+  "review_requirement": "https://ceur-ws.org/GenAI/Policy.html",
+  "submitted_at": "2026-12-08 21:46:28 GMT+5",
+  "last_modified_at": "2026-12-08 21:46:28 GMT+5",
+  "user_authorized_submission": true,
+  "confirmation_screenshot": "CMT-submission-10-confirmation.png",
+  "uploaded_files_verified": {
+    "2026-Bari-IHCAIS-CEUR.docx": {
+      "file_id": 13,
+      "bytes": 3024057,
+      "sha256": "b57fae7bb11cf0d8c1005ba7a7210b0380039f7b4193e0cabcb80615160a6b66"
+    },
+    "2026-Bari-IHCAIS-CEUR.pdf": {
+      "file_id": 14,
+      "bytes": 423003,
+      "sha256": "a47fee09b77d2fb77ec3dc7bf1ddc5854be688dcc0ce1251b361a52493f35faf"
+    }
+  }
+}

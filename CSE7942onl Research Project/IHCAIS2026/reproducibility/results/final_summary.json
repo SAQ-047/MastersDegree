@@ -1,0 +1,41 @@
+{
+  "git_sha": "bac31c1",
+  "python": "3.13.1",
+  "platform": "macOS-15.5-arm64-arm-64bit-Mach-O",
+  "dataset": {
+    "rows": 10000,
+    "positive_total": 339,
+    "positive_rate": 0.0339,
+    "features": [
+      "Air temperature [K]",
+      "Process temperature [K]",
+      "Rotational speed [rpm]",
+      "Torque [Nm]",
+      "Tool wear [min]",
+      "Type=H",
+      "Type=L",
+      "Type=M"
+    ],
+    "excluded_as_leakage": [
+      "TWF",
+      "HDF",
+      "PWF",
+      "OSF",
+      "RNF"
+    ]
+  },
+  "split": {
+    "seed": 42,
+    "train_rows": 6999,
+    "test_rows": 3001,
+    "train_positive": 237,
+    "test_positive": 102
+  },
+  "model_parameters": {
+    "weighted_logistic_threshold": 0.88,
+    "boosting_estimators": 55,
+    "boosting_learning_rate": 0.32,
+    "boosting_threshold": 0.75
+  },
+  "runtime_seconds": 16.154
+}
