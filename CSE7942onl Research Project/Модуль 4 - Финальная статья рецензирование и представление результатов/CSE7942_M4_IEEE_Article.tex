@@ -1,0 +1,265 @@
+\documentclass[conference,a4paper]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{pgfplots}
+\usepackage{url}
+
+\pgfplotsset{compat=1.17}
+\DeclareMathOperator{\AP}{AP}
+
+\begin{document}
+
+\title{Cost-Sensitive Failure Detection for Predictive Maintenance on AI4I 2020}
+
+\author{\IEEEauthorblockN{Abylaikhan Bari}
+\IEEEauthorblockA{Department of Software Engineering\\
+Satbayev University\\
+Almaty, Kazakhstan}}
+
+\maketitle
+
+\begin{abstract}
+Industrial maintenance decisions often assign a higher cost to missed failures than to false alarms. This study compares four interpretable classifiers on the synthetic AI4I 2020 benchmark: a no-alert baseline, a wear-or-torque rule, weighted logistic regression, and a class-weighted decision-stump ensemble. Five recorded failure-mode indicators and both identifier fields are excluded from the model inputs. Preprocessing and alert thresholds are determined using training data, and all models are evaluated on the same stratified holdout of 3,001 observations with 102 failures. Weighted logistic regression achieves the highest average precision (0.425) and the lowest observed cost per observation (0.217) at a missed-failure to false-alert cost ratio of ten. The stump ensemble achieves slightly higher precision but produces two additional missed failures. Paired bootstrap intervals for the four primary performance differences include zero. A sensitivity analysis of the fixed alert policies shows that the preferred model changes when the cost ratio changes. These findings support weighted logistic regression as a transparent reference for this benchmark and identify the operating assumptions that require validation before deployment.
+\end{abstract}
+
+\begin{IEEEkeywords}
+predictive maintenance, rare failure detection, imbalanced classification, cost-sensitive learning, average precision, bootstrap
+\end{IEEEkeywords}
+
+\section{Introduction}
+Maintenance teams use condition measurements to decide which assets warrant an inspection. A missed failure can cause downtime or equipment damage. A false alert can consume inspection capacity and delay responses to other assets. These consequences create a decision problem in which the same model may be attractive under one set of operating costs and unsuitable under another. When failures are rare, overall accuracy offers little information about that trade-off.
+
+The AI4I 2020 benchmark provides synthetic observations of a machining process and a binary machine-failure label \cite{ai4i,matzka2020}. Its 339 failures among 10,000 records provide a concrete setting to compare learning and alerting policies under class imbalance. The label describes failure at the recorded observation. The task assessed here is therefore row-level failure detection, with predictive maintenance as the downstream application. An estimate of warning lead time would require future event labels and a time-based evaluation.
+
+The research question is whether a class-weighted decision-stump ensemble improves on weighted logistic regression for this task. The comparison examines $F_1$, average precision (AP), the best observed recall at precision of at least 0.50, and cost per observation under a stated loss model. A no-alert policy and a two-sensor threshold rule provide benchmarks for accuracy, missed failures, and alert burden. All policies use the same held-out records, and the learned models use the same eight encoded inputs.
+
+The study makes three contributions. First, it documents a small benchmark whose input fields, split, transformations and alert thresholds can be reproduced. Second, it compares model rankings with the consequences of their selected alert thresholds, including an analysis across possible error-cost ratios. Third, it reports paired uncertainty intervals and a negative result for the tested ensemble, with the scope of the inference limited to the supplied benchmark and training design.
+
+\section{Related Work}
+
+\subsection{Failure Detection for Maintenance}
+Reviews by Guidotti \emph{et al.}, Mallioris \emph{et al.}, and Leukel \emph{et al.} describe supervised failure prediction and its use across industrial settings \cite{guidotti2025,mallioris2024,leukel2021}. Their findings motivate documenting the data source, evaluation protocol and operational purpose together. An alert model evaluated on a synthetic machining benchmark answers a different question from a model evaluated on repeated measurements from many assets with documented maintenance actions. The present experiment uses the benchmark for a controlled comparison of modeling and threshold choices.
+
+Matzka's accompanying paper discusses explainable predictions for maintenance \cite{matzka2020}. The benchmark's documented generation process makes it possible to reason about the availability of a field at decision time \cite{ai4i}. This distinction matters when a dataset includes both sensor measurements and fault annotations. Here, explainability comes from examining a two-sensor rule, the coefficients of a linear score, and the individual feature thresholds in a small additive ensemble. Feature-attribution methods such as SHAP provide a complementary option for more complex models \cite{lundberg2017}.
+
+\subsection{Imbalance and Operational Cost}
+Saito and Rehmsmeier emphasize precision--recall analysis for imbalanced classification \cite{saito2015}. Davis and Goadrich explain the differences between precision--recall and ROC coordinates and the consequences for interpolation \cite{davis2006}. Given a limited alert budget, precision helps estimate the share of investigations that correspond to an observed failure, while recall quantifies the share of failures covered by the policy. A summary of the ranking and counts at a selected operating point answer complementary questions.
+
+Imbalance can also be addressed during training. SMOTE is one example of a resampling method \cite{chawla2002}. This study uses class weighting for both learned models so the composition of the original records remains fixed. It then evaluates alert utility at a common cost ratio. Tortora \emph{et al.} discuss model selection with respect to maintenance costs \cite{tortora2024}. The present loss model simplifies that decision to two error costs and uses a sensitivity analysis to show when the simplification changes the preferred policy.
+
+\subsection{Model Complexity and the Baseline}
+Gradient boosting builds an additive predictor from successive learners \cite{friedman2001}. Modern implementations can model higher-order interactions and support more elaborate regularization and optimization \cite{chen2016}. The ensemble examined here uses depth-one trees with a fixed update size and can be implemented with the Python standard library. Its scope allows an audit of the score and the training protocol. The resulting comparison is evidence about this specific implementation and hyperparameter setting.
+
+\section{Methods}
+\subsection{Observations, Inputs, and Split}
+The local AI4I CSV was read using its published column schema \cite{ai4i}. Each observation contains five numeric inputs: air temperature, process temperature, rotational speed, torque, and tool wear. Product type is encoded as three indicators for the original H, L and M variants. The resulting vector has eight dimensions. The unique row and product identifiers are excluded. The five recorded failure modes (TWF, HDF, PWF, OSF and RNF) are unavailable as prospective sensor inputs and are excluded from feature construction. The binary \texttt{Machine failure} field supplies the outcome stored by the dataset.
+
+The raw outcome counts and allocation are listed in Table~\ref{tab:split}. The split shuffles records within each outcome class using seed 42, takes the floor of 70\% of each class for training, and uses the rest for testing. The class proportions are therefore nearly equal across partitions. All models are evaluated once on the same test rows. For the learned scores, means and population standard deviations are estimated on the training design matrix and applied to each partition. The transform is applied to the encoded features as well as the numeric ones. The rule uses the original engineering units. The protocol leaves the held-out rows outside fitting, scaling, and operating-threshold selection.
+
+\begin{table}[!t]
+\caption{AI4I 2020 class counts in the fixed split}
+\label{tab:split}
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Partition & Non-failures & Failures & Total\\
+\midrule
+All rows & 9,661 & 339 & 10,000\\
+Training & 6,762 & 237 & 6,999\\
+Holdout & 2,899 & 102 & 3,001\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Alert Policies}
+\textbf{No alert.} The majority baseline assigns a constant score of zero and generates no positive decisions. It establishes the accuracy achievable from class prevalence alone and the missed-failure cost incurred by a policy that never calls for an inspection.
+
+\textbf{Wear-or-torque rule.} An observation triggers an alert when tool wear is at least 200 minutes or torque is at least 55~Nm. The rule is a transparent benchmark with two fixed thresholds. It produces a binary score and consequently offers only one nontrivial operating point. The thresholds are experimental settings for this dataset and have no demonstrated authority as plant safety limits.
+
+\textbf{Weighted logistic regression.} A linear predictor $\boldsymbol{\beta}^{\mathsf T}\mathbf{x}+b$ is transformed by the logistic function. A failure example receives the weight $n_-/n_+$, where $n_-$ and $n_+$ are the training class counts. A non-failure receives unit weight. This weighting makes the two classes contribute the same total nominal weight. The model minimizes mean weighted binary cross-entropy with $L_2$ regularization of the coefficients. The intercept is left unpenalized. Full-batch gradient descent starts from zeros and runs for 1,400 epochs with step size 0.08 and coefficient penalty strength 0.001. The learned coefficients describe how features contribute to the score at the fitted operating conditions.
+
+\textbf{Class-weighted stump boosting.} The additive score uses 55 decision stumps with learning rate 0.32 and an initial logit of zero. At iteration $m$, the pseudo-residual for row $i$ is $y_i-\sigma(F_{m-1}(\mathbf{x}_i))$, where $\sigma$ is the logistic function and $F_{m-1}$ is the current logit. A stump splits one input at a candidate threshold. Each leaf predicts the class-weighted mean residual of the rows it contains. The selected split minimizes weighted squared residual loss over the candidate thresholds. There are at most 12 rank-based candidates per feature, formed from adjacent values near evenly spaced positions in the sorted training feature. A stump with an empty leaf is excluded. After fitting the stump $h_m$, the score is updated as
+\begin{equation}
+  F_m(\mathbf{x}) = F_{m-1}(\mathbf{x}) + 0.32 h_m(\mathbf{x}).
+\end{equation}
+The same class weights as in logistic regression are used. The ensemble can capture nonlinear changes along a single feature through repeated thresholds. Additive depth-one trees leave interactions between features outside the fitted representation.
+
+\subsection{Selection of Alert Thresholds}
+For each learned score, the threshold is selected on training scores by testing the grid 0.01, 0.02, \ldots, 0.99. The grid maximizes training $F_1$, with lower training cost per observation as the tie-breaker. This yields 0.88 for logistic regression and 0.75 for the ensemble. The fixed thresholds are then applied to the held-out scores and kept fixed during resampling and the cost-ratio analysis. The same threshold-selection rule for both learned policies controls one source of procedural variation. Selection on fitted training scores is a limitation because an independent validation set would better estimate operating-point performance.
+
+Two distinct quantities enter the design. Training uses a weight ratio of about 28.53 from the class counts. Test cost instead assigns a penalty of ten to a missed failure and a penalty of one to a false alert. The training weights address representation of failures in the learning objective. The evaluation penalties express a hypothetical downstream decision cost. A logistic or ensemble score trained with these weights is treated as a ranking score without an assumption of calibrated failure probability.
+
+\subsection{Metrics and Paired Uncertainty}
+For each selected operating point, precision is $TP/(TP+FP)$, recall is $TP/(TP+FN)$, and $F_1$ is their harmonic mean. Precision and $F_1$ are reported as zero for a policy with zero alerts. We include accuracy for context. To measure score ranking, observations with tied scores are grouped before a new point is added to the precision--recall curve. The experiment stores \texttt{pr\_auc} as the step-integrated quantity
+\begin{equation}
+  \AP = \sum_{k}(R_k-R_{k-1})P_k ,
+\end{equation}
+where $P_k$ and $R_k$ denote precision and recall after the $k$th score group. We call it AP throughout the paper to state which integration convention is used. $\mathrm{Recall@P}\!\geq\!0.50$ is the maximum recall reached by a held-out score threshold with precision at least 0.50. This is a descriptive property of the held-out ranking.
+
+Let $r$ denote the cost of a missed failure in units of one false alert. For the fixed policy, cost per observation on $N$ rows is
+\begin{equation}
+  C(r) = \frac{r FN + FP}{N}.
+  \label{eq:cost}
+\end{equation}
+The primary scenario fixes $r=10$. The additional sensitivity analysis varies $r$ on the same predictions, so it describes how the cost assumption changes the comparison without changing the model, threshold, or test case mix.
+
+To compare the learned models, 400 bootstrap samples of 3,001 test indices are drawn with replacement using seed 2026 \cite{efron1993}. Each replicate uses the same sampled indices for both models. Scores and original thresholds remain fixed, and each metric is recomputed from the sampled labels and scores. We report the mean of the paired differences and their empirical 95\% percentile interval. Differences are ensemble minus logistic regression. Positive values favor the ensemble for $F_1$, AP and recall at the precision constraint. A negative value favors the ensemble for cost.
+
+\section{Results}
+
+\subsection{Data Summary and Classification Performance}
+The numerical variables show different conditional means on the complete dataset (Table~\ref{tab:describe}). Failure rows show more tool wear, higher torque and lower rotational speed on average. These summaries describe the benchmark. The differences do not isolate independent causal effects, and each feature can interact with the benchmark's generation or failure rules.
+
+\begin{table}[!t]
+\caption{Descriptive Statistics by Label on All 10,000 Rows}
+\label{tab:describe}
+\centering
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Feature & Failure & No failure & Overall SD\\
+\midrule
+Air temp. (K) & 300.89 & 299.97 & 2.00\\
+Process temp. (K) & 310.29 & 310.00 & 1.48\\
+Speed (r/min) & 1,496.49 & 1,540.26 & 179.28\\
+Torque (Nm) & 50.17 & 39.63 & 9.97\\
+Tool wear (min) & 143.78 & 106.69 & 63.65\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:metrics} gives the held-out confusion counts and performance. With no alerts, accuracy is 96.6\% and every failure is missed. Its AP equals the failure prevalence because the constant score defines a single group of equal rank. The wear-or-torque rule detects 69 of 102 failures and issues 419 alerts, 350 of which are false. The rule has the highest recall in this comparison, and its precision of 0.165 implies that roughly one in six alerts corresponds to a failure.
+
+\begin{table*}[!t]
+\caption{Performance on the Common Holdout of 3,001 Rows}
+\label{tab:metrics}
+\centering
+\small
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+Policy & TP & FP & TN & FN & Precision & Recall & $F_1$ & AP & Recall at $P \geq 0.50$ & $C(10)$\\
+\midrule
+No alert & 0 & 0 & 2,899 & 102 & 0.000 & 0.000 & 0.000 & 0.034 & 0.000 & 0.340\\
+Wear-or-torque rule & 69 & 350 & 2,549 & 33 & 0.165 & \textbf{0.676} & 0.265 & 0.122 & 0.000 & 0.227\\
+Weighted logistic & 43 & 60 & 2,839 & 59 & 0.417 & 0.422 & \textbf{0.420} & \textbf{0.425} & \textbf{0.294} & \textbf{0.217}\\
+Stump ensemble & 41 & 54 & 2,845 & 61 & \textbf{0.432} & 0.402 & 0.416 & 0.357 & 0.196 & 0.221\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Weighted logistic regression gives the highest $F_1$ and AP among the tested scores. Its selected threshold generates 103 alerts and detects 43 failures. Compared with the rule, it produces 290 fewer false alerts and misses 26 additional failures. The stump ensemble generates 95 alerts, including 54 false alerts, and detects 41 failures. The precision advantage relative to logistic regression is about 1.4 percentage points. At the observed precision constraint of at least 0.50, logistic regression reaches a maximum recall of 0.294 and the stump ensemble reaches 0.196. The precision at their training-selected thresholds is below 0.50. The constrained-recall values therefore describe alternate points on the test ranking rather than outcomes of the deployed thresholds.
+
+\subsection{Cost at the Selected Thresholds}
+With ten cost units per missed failure and one per false alert, logistic regression incurs 650 cost units across the holdout. The stump ensemble incurs 664, the rule 680, and the no-alert baseline 1,020. Relative to no alert, weighted logistic regression reduces the observed cost by 36.3\% under the stated penalties. The reduction quantifies the particular holdout and cost model. The unit penalty represents a normalization and the resulting values have no monetary units.
+
+Figure~\ref{fig:cost} varies the missed-failure penalty over the four fixed policies. For logistic regression and the ensemble, the costs coincide at $r=3$ because two fewer missed failures offset six extra false alerts. The engineering rule and logistic regression have equal cost at $r=290/26 \approx 11.15$. At higher ratios, the rule's greater recall becomes more valuable. Among all four policies, the no-alert baseline has the lowest cost for $0 \leq r < 54/41$, the ensemble for $54/41 < r < 3$, logistic regression for $3 < r < 290/26$, and the rule for $r > 290/26$. The policies tie at the boundaries of these ranges. The observed ordering illustrates why costs and alert capacity need to be specified before a deployment threshold is chosen.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\columnwidth, height=0.65\columnwidth,
+  xmin=0, xmax=18, ymin=0, ymax=0.65,
+  xlabel={Missed-failure cost ratio $r$},
+  ylabel={Cost per observation},
+  xtick={0,3,6,9,12,15,18},
+  ytick={0,0.15,0.30,0.45,0.60},
+  grid=major, grid style={gray!22},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  legend style={at={(0.5,-0.32)},anchor=north,draw=none,font=\scriptsize},
+  legend columns=2,
+]
+\addplot[black,densely dotted,thick,domain=0:18,samples=2] {102*x/3001};
+\addlegendentry{No alert}
+\addplot[black,dashed,thick,domain=0:18,samples=2] {(33*x+350)/3001};
+\addlegendentry{Rule}
+\addplot[black,solid,thick,domain=0:18,samples=2] {(59*x+60)/3001};
+\addlegendentry{Weighted logistic}
+\addplot[black,dashdotted,thick,domain=0:18,samples=2] {(61*x+54)/3001};
+\addlegendentry{Stump ensemble}
+\addplot[gray,thin,forget plot] coordinates {(10,0) (10,0.48)};
+\end{axis}
+\end{tikzpicture}
+\caption{Cost sensitivity at fixed thresholds. The vertical line marks the primary comparison at $r=10$. Crossing lines indicate equal observed cost for the corresponding policies.}
+\label{fig:cost}
+\end{figure}
+
+The cost analysis assumes that each row receives at most one decision and that all missed failures are equally costly. It also assumes an additive penalty with no inspection budget or interaction between consecutive alerts. A maintenance team that merges repeated alerts into work orders would face a different cost function. The curves here allow the implications of changing a single assumption to be seen while holding the evidence and thresholds fixed.
+
+\subsection{Paired Comparison of the Two Learned Models}
+Figure~\ref{fig:bootstrap} shows empirical bootstrap intervals. The mean ensemble-minus-logistic difference in $F_1$ is $-0.0085$ with a 95\% interval from $-0.1101$ to $0.0885$. The AP difference is $-0.0681$ with interval $[-0.1739, 0.0275]$. For recall at precision of at least 0.50, the mean difference is $-0.0450$ and the interval is $[-0.2872, 0.1959]$. The mean cost difference is $0.0066$, with $[-0.0303, 0.0433]$, where a positive value represents higher ensemble cost. These values are means over resamples. For example, the direct cost difference in the full test set is $(664-650)/3001 \approx 0.0047$.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.89\columnwidth, height=0.59\columnwidth,
+  xmin=-0.32, xmax=0.23, ymin=0.4, ymax=4.6,
+  xtick={-0.3,-0.2,-0.1,0,0.1,0.2},
+  ytick={1,2,3,4},
+  yticklabels={Cost at $r=10$,Recall at $P\geq0.50$,AP,$F_1$},
+  xlabel={Ensemble minus weighted logistic},
+  tick label style={font=\scriptsize},
+  label style={font=\footnotesize},
+  xmajorgrids, grid style={gray!22},
+]
+\addplot[black,dashed,thin] coordinates {(0,0.4) (0,4.6)};
+\addplot+[black,only marks,mark=*,mark size=1.65pt,mark options={fill=black,draw=black},
+  error bars/.cd,x dir=both,x explicit] coordinates {
+    ( 0.00656,1) += (0.03676,0) -= (0.03688,0)
+    (-0.04500,2) += (0.24088,0) -= (0.24223,0)
+    (-0.06810,3) += (0.09555,0) -= (0.10581,0)
+    (-0.00847,4) += (0.09694,0) -= (0.10161,0)
+  };
+\end{axis}
+\end{tikzpicture}
+\caption{Mean differences and 95\% percentile intervals from 400 paired resamples of the holdout. Lower cost is preferred. The other three metrics favor higher values.}
+\label{fig:bootstrap}
+\end{figure}
+
+Every interval includes zero. The data leave room for effects in either direction, particularly for recall under the precision constraint. The experiment therefore provides insufficient evidence that the ensemble improves on logistic regression. A formal equivalence claim would require an agreed practical margin and a design with sufficient precision to evaluate it.
+
+\section{Discussion}
+
+\subsection{Choosing a Reference Policy}
+Weighted logistic regression is a useful reference because it has a simple score, attains the strongest ranking metrics in this run, and has the lowest observed cost at $r=10$. Maintaining a linear baseline also helps identify whether an additional model is worthwhile when the dataset, target or operating conditions change. The observed cost gap between the two learned policies is 14 units across 3,001 decisions. This amounts to a small difference relative to the penalties and the uncertainty in the holdout comparison. The similarity in $F_1$ also obscures a larger difference in ranking AP, showing why a report should include both policy and ranking metrics.
+
+The wear-or-torque rule presents a different trade-off. It increases detected failures by 26 compared with the logistic policy and produces 290 additional false alerts. Under the primary cost ratio, the additional detections are worth 260 penalty units, leaving the rule 30 units more expensive across the holdout. If a missed failure carries more than about 11.15 times a false alert's penalty, the ordering of those two fixed policies reverses. An inspection team with tight capacity might favor a different point altogether because the rule generates approximately four times as many alerts as logistic regression.
+
+The structure of the stump ensemble helps interpret the limited improvement. A single stump responds to one input at a time. A sum of those stumps creates an additive model with piecewise changes, which can capture threshold effects in individual features. Interactions such as a torque effect that varies with speed require an interaction feature or a deeper learner. This is a plausible explanation for some of the observed ranking difference. The experiment does not isolate interaction capacity from optimization, shrinkage, candidate threshold spacing or training weight choices. An ablation across those factors would be needed to attribute the difference.
+
+\subsection{Thresholds, Calibration, and Decision Use}
+The selected thresholds optimize training-set $F_1$ under the procedure described above. This makes the comparison reproducible and keeps the test labels outside selection. It also leaves a gap between the optimization target and the illustrative maintenance cost. A follow-on study could split training into fitting and calibration or validation subsets, select the threshold under a prespecified cost or precision requirement, and apply the frozen choice to untouched test data. A calibration check would quantify whether score values correspond to observed failure frequencies. The numbers 0.88 and 0.75 are algorithm-specific score cutoffs and should be interpreted accordingly.
+
+In practice, a maintenance alert can be followed by inspection, reassessment or intervention. The appropriate cost model depends on the cost of each action, the timing of the decision and the relative consequences of each failure mode. A decline in average cost under the illustrative penalties demonstrates a useful comparison within this benchmark. Actual economic benefit would require measuring the outcomes of identifiable interventions. The protocol also needs a guaranteed time window between available measurements and the predicted event for a lead-time claim.
+
+\subsection{Threats to Validity}
+The AI4I data are synthetic and describe one simulated production process. The published generation rules include relationships between measured variables and failure mechanisms \cite{ai4i,matzka2020}. The benchmark is therefore well suited to controlled experiments and limited as evidence about generalization to another plant. This study excludes explicit failure-mode indicators and identifiers, but the underlying sensor relationships can still differ from those under real instrumentation, wear patterns, maintenance policies and operating regimes.
+
+The split is a random stratified holdout. Although the CSV has an order and the generator includes slowly varying quantities, the experiment does not test generalization across time blocks, assets or production sites. The paired bootstrap treats the sampled test rows as exchangeable and leaves the trained models fixed. Its intervals reflect test-set variability under that approximation. They do not represent variation from new training samples or correlated rows from a new asset. Repeated splits or group- and time-aware validation, with the resampling unit chosen to match deployment, would strengthen the uncertainty assessment.
+
+The experiment evaluates one configuration of the stump ensemble and one regularized logistic model. Both use the same features and class-weight policy, and no broad hyperparameter search is reported. As a result, the question addressed is whether this concrete and reproducible ensemble compares favorably with these baselines. Claims about deeper ensembles or parameter selection require additional experiments. The cost-ratio curves reuse the same holdout and do not provide a separate validation of the boundary values.
+
+\subsection{Reproducibility and Ethics}
+The experiment archive accompanying the course project contains the data reference, Python source, unit tests, configuration, result tables and figure inputs. The split and bootstrap seeds are recorded. The four unit tests cover confusion-count arithmetic, deterministic splitting, omission of failure-mode fields and stump learning on a toy signal. Running the experiment with Python 3.14.7 regenerated the metrics, descriptive statistics and bootstrap tables byte for byte. The published UCI dataset is available under CC BY 4.0 \cite{ai4i}.
+
+The study uses synthetic machine observations and does not introduce employee or customer records. The main decision risk is treating the results as plant-level safety or reliability guarantees. A deployment should define which observations and decisions are audited and how operators can challenge an alert, and it should assess performance across relevant operating regimes. Releasing a benchmark result with its negative findings and test assumptions helps future readers distinguish reproducible measurements from operational expectations.
+
+\section{Conclusion}
+A compact, class-weighted logistic model achieved the highest held-out AP (0.425) and the lowest observed cost per record (0.217) at a 10:1 missed-failure penalty. The tested decision-stump ensemble gave slightly higher precision and lower recall. All paired intervals included zero. The preferred fixed policy changes when the assumed costs change, so model comparisons for maintenance should state the threshold rule, the alert workload and the consequences assigned to each error. A natural extension is to select thresholds on independent validation data and assess lead time and workload on time-indexed data from operational equipment.
+
+\section*{Target Venue}
+The IEEE International Conference on Industrial Informatics (INDIN) is a potential venue. Its industrial informatics audience is relevant to reproducible evaluation of machine-learning methods and decision support for industrial maintenance. This course manuscript uses the IEEE conference layout. A future submission would require evaluation against the selected edition's requirements and stronger evidence on time-indexed or multi-asset data.
+
+\section*{AI Assistance}
+ChatGPT was used to help draft and edit the English text, check reference metadata, and prepare the \LaTeX{} layout. The reported measurements were read from and reproduced by the Python experiment. The author is responsible for validating the text, references and interpretation before submission.
+
+\IEEEtriggeratref{7}
+\bibliographystyle{IEEEtran}
+\bibliography{ieee_references}
+
+\end{document}
