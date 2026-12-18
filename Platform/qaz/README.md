@@ -16,13 +16,22 @@
 
 ## Запуск
 
+Используйте Node.js 22 LTS. На macOS с установленным `nvm` выберите версию из `.nvmrc`:
+
 ```bash
-npm install
-cp .env.example .env
+nvm install
+nvm use
+```
+
+```bash
+npm ci
+cp -n .env.example .env
 npm run db:migrate
 npm run db:seed
 npm run dev
 ```
+
+`cp -n` сохраняет существующий `.env`. После первого запуска для старта приложения достаточно `nvm use` и `npm run dev` из этой папки.
 
 Сайт откроется на http://127.0.0.1:3000. На Windows всё это делает `start-qazstyle.bat` (с ключом `--rebuild` пересобирает проект).
 
@@ -36,6 +45,9 @@ npm run dev
 
 ```bash
 npm run create-user -- --email teacher@test.kz --password "Test123!" --role teacher --name "Teacher"
+
+in a shell
+npm run create-user -- --email researcher@test.kz --password 'Test123!' --role researcher --name 'Researcher'
 ```
 
 Роли:
