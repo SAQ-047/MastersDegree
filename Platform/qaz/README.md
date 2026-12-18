@@ -35,7 +35,7 @@ npm run dev
 Регистрации на сайте нет, пользователей создаёт администратор из терминала:
 
 ```bash
-npm run create-user -- --email name@example.kz --password "пароль" --role teacher --name "Имя"
+npm run create-user -- --email teacher@test.kz --password "Test123!" --role teacher --name "Teacher"
 ```
 
 Роли:
