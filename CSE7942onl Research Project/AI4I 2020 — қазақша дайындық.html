@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI4I 2020 — қорғауға дайындық</title>
+<style>
+  :root{color-scheme:light;--ink:#142d32;--muted:#48646a;--bg:#f2f5f2;--panel:#fff;--line:#cbd9d6;--green:#086a5b;--soft:#dff1e8;--amber:#fff0d4}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Noto Sans",Arial,sans-serif}a{color:#075d51;text-underline-offset:.19em}
+  header{background:#102e32;color:#fff;padding:3.4rem 1.3rem 2.65rem}header a{color:#b7f0d9}.wrap{max-width:940px;margin:auto}.course{font-size:.87rem;font-weight:650;color:#b7f0d9}
+  h1,h2,h3{line-height:1.19;margin:.35em 0 .55em}h1{font-size:clamp(2.1rem,6vw,3.55rem);letter-spacing:-.035em}
+  header p{max-width:68ch;margin:.6em 0;color:#dfefed}.resources{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;margin-top:1.3rem}
+  main{padding:0 1.3rem 4rem}nav{display:flex;flex-wrap:wrap;gap:.4rem 1.15rem;padding:1rem 0;font-size:.94rem;font-weight:650}
+  article{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(1.3rem,4vw,2.25rem);margin:1rem 0 1.45rem}
+  h2{font-size:clamp(1.45rem,4vw,2.15rem)}h3{font-size:1.14rem}.muted{color:var(--muted)}.note{border-left:4px solid var(--green);background:var(--soft);padding:.8rem 1rem;margin:1rem 0;border-radius:0 8px 8px 0}
+  .note.amber{border-color:#ae6e21;background:var(--amber)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.tile{padding:1rem;border:1px solid var(--line);border-radius:10px}.tile strong{font-size:1.7rem;color:var(--green)}
+  .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{border:1px solid var(--line);padding:.65rem .8rem;text-align:left}thead th,tbody th{background:#ebf2ef}caption{text-align:left;color:var(--muted);margin-bottom:.5rem}
+  details{padding:.7rem 0;border-bottom:1px solid var(--line)}summary{font-weight:650;color:#075d51;cursor:pointer}details p{margin:.65rem 0 0}
+  .formula{font-family:"DejaVu Sans Mono",monospace;font-size:clamp(.89rem,2.6vw,1.05rem);font-weight:bold}
+  .lab{border:1px solid var(--line);border-radius:12px;padding:1.15rem;margin:1.1rem 0}.control{display:grid;grid-template-columns:1fr max-content;gap:.5rem 1rem;align-items:center}
+  input[type=range]{accent-color:var(--green);width:100%;grid-column:1/-1}.presets{display:flex;flex-wrap:wrap;gap:.55rem;margin:.65rem 0 1rem}
+  button{font:inherit;border:1px solid #48736c;border-radius:8px;background:#fff;color:#075d51;padding:.23rem .75rem;cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #ca8b39;outline-offset:3px}
+  .barrow{display:grid;grid-template-columns:minmax(8rem,13rem) minmax(4rem,1fr) 5rem;align-items:center;gap:.65rem;margin:.53rem 0;font-size:.94rem}.track{height:.75rem;border-radius:2px;background:#e5eeeb;overflow:hidden}.fill{height:100%;background:#749f99;width:0;transition:width .12s}.winner .fill{background:var(--green)}.value{text-align:right;font-variant-numeric:tabular-nums}.result{font-weight:700}
+  footer{color:var(--muted);font-size:.93rem;padding-top:.75rem}
+  @media(max-width:600px){.pair{grid-template-columns:1fr}.barrow{grid-template-columns:1fr 4rem}.barrow .track{order:3;grid-column:1/-1}.barrow .value{order:2}th,td{padding:.45rem;min-width:5.1rem}}
+  @media print{body,header,article{background:white;color:#111}header{padding:1.2rem}header p,.course,header a{color:#333}nav,.control,.presets{display:none}article{break-inside:avoid;border:1px solid #aaa}main{padding-bottom:0}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="course">CSE7942onl Research Project · Бари Абылайхан</div>
+  <h1>Жабдықтың істен шығуын анықтау</h1>
+  <p>Сенсор деректерін, модельдердің шешімін және қателердің құнын қарапайым мысалмен түсініп ал. Содан кейін мақаладағы нәтижені өз сөзіңмен түсіндіре аласың.</p>
+  <div class="resources">
+    <a href="AI4I%202020%20%E2%80%94%20Қазақша%20қорғау.pptx">Қазақша презентация</a>
+    <a href="Модуль 4 - Финальная статья рецензирование и представление результатов/CSE7942_M4_IEEE_Article.pdf">Қорытынды мақала (IEEE)</a>
+    <a href="Қорытынды мақаланы қорғау.md">Қорғау нұсқаулығы</a>
+  </div>
+</div></header>
+<main class="wrap">
+  <nav aria-label="Бөлімдер">
+    <a href="#question">Мәселе</a><a href="#metrics">Метрикалар</a><a href="#models">Модельдер</a><a href="#cost">Қате құны</a><a href="#limits">Қорытынды</a><a href="#practice">Өзіңді тексер</a>
+  </nav>
+
+  <article id="question">
+    <h2>Модель қандай шешім қабылдайды?</h2>
+    <p>Жабдық жұмыс істеп тұрғанда датчиктер температураны, айналу жылдамдығын, айналу моментін және құралдың тозуын өлшейді. Деректердің әр жолы — бір бақылау. Жолда нақты күйді көрсететін белгі бар: жабдық істен шықты немесе қалыпты жұмыс істеді.</p>
+    <p>Модель өлшемдерді қарап, <strong>дабыл беру</strong> немесе <strong>дабыл бермеу</strong> туралы шешім қабылдайды. Осы шешімді нақты күймен салыстырғанда дұрыс жауаптар мен қателерді санаймыз.</p>
+    <div class="pair">
+      <div class="tile"><strong>FP</strong><br>Жабдық қалыпты, бірақ модель дабыл берді. Бұл — жалған дабыл. Қызметкер артық тексеру жүргізеді.</div>
+      <div class="tile"><strong>FN</strong><br>Жабдық істен шықты, бірақ модель дабыл бермеді. Бұл — анықталмай қалған істен шығу. Оған кеш назар аударылуы мүмкін.</div>
+    </div>
+    <div class="note"><strong>Оқу мысалы.</strong> 100 бақылаудың үшеуінде жабдық істен шықты делік. Барлығын «қалыпты» десек, 97 жауап дұрыс болады. Үш істен шығудың үшеуі де өткізіліп алынады. Сондықтан accuracy жоғары болса да, модель дабыл беру міндетіне жарамсыз болуы мүмкін.</div>
+    <p>Мақаладағы дерек синтетикалық. AI4I 2020 жинағында 10 000 бақылау және 339 істен шығу бар. Зерттеу сұрағы — <strong>бірдей тестте ағаштар ансамблі логистикалық регрессиядан жақсы нәтиже бере ме?</strong> Тәсілдерді қате құны бойынша да салыстырамыз.</p>
+  </article>
+
+  <article id="metrics">
+    <h2>Төрт санды түсінсең, нәтижені түсінесің</h2>
+    <div class="scroll"><table>
+      <caption>Салмақталған логистикалық регрессияның 3 001 тест бақылауындағы нәтижесі</caption>
+      <thead><tr><th scope="col">Нақты күй</th><th scope="col">Дабыл берді</th><th scope="col">Дабыл бермеді</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Істен шықты</th><td><strong>43 TP</strong> · дұрыс анықтады</td><td><strong>59 FN</strong> · өткізіп алды</td></tr>
+        <tr><th scope="row">Қалыпты</th><td><strong>60 FP</strong> · жалған дабыл</td><td><strong>2 839 TN</strong> · дұрыс дабыл бермеді</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><strong>Дәлдік (precision).</strong> Барлық 103 дабылдың қаншасы шын? 43 / (43 + 60) ≈ <strong>41,7%</strong>.</li>
+      <li><strong>Қамту (recall).</strong> Барлық 102 істен шығудың қаншасы табылды? 43 / (43 + 59) ≈ <strong>42,2%</strong>.</li>
+      <li><strong>F1.</strong> Precision мен recall-ды бір санға біріктіреді, екеуінің де жоғары болғанын қалайды. Формуласы — 2 × precision × recall / (precision + recall). Регрессияда ≈ 0,420.</li>
+      <li><strong>AP (average precision).</strong> Әртүрлі шешім шектеріндегі precision мен recall нәтижесін жинақтайтын көрсеткіш. Жабдық істен шыққан жолдарды модель тізімнің басына қаншалықты жақсы шығарады деген сұраққа жауап береді. Регрессияда 0,425, ансамбльде 0,357.</li>
+    </ul>
+    <details><summary>Өзіңді тексер · 60 жалған дабыл precision-ға ма, recall-ға ма тікелей әсер етеді?</summary>
+      <p>Precision-ға. 60 саны 43 / (43 + 60) бөлімінде тұр. Тесттегі 102 істен шығудың табылған үлесі 43 / (43 + 59), ол есепке жалған дабылдар кірмейді.</p>
+    </details>
+  </article>
+
+  <article id="models">
+    <h2>Төрт тәсіл бірдей деректе қалай салыстырылды?</h2>
+    <ol>
+      <li><strong>Дабыл бермеу.</strong> Әр жолға «қалыпты» деген жауап береді. Бұл — салыстыруға арналған бастапқы деңгей.</li>
+      <li><strong>Инженерлік ереже.</strong> Құрал кемінде 200 минут қолданылса немесе айналу моменті 55 Н·м-ден кем болмаса, дабыл береді.</li>
+      <li><strong>Салмақталған логистикалық регрессия.</strong> Әр өлшемге коэффициент береді, оларды қосып бағалау ұпайын есептейді. Ұпай шекке жетсе, дабыл береді. Осылайша сандық ұпай екі сыныптың біріне айналады.</li>
+      <li><strong>55 шағын шешім ағашының ансамблі.</strong> Әр ағаш бір өлшем бойынша бір ғана бөлу жасайды. Ағаштар алдыңғы болжамдардың қателерін түзету үшін кезекпен қосылады, нәтижелері жинақталады.</li>
+    </ol>
+    <p><strong>Оқыту — 6 999 жол, тест — 3 001 жол.</strong> Оқыту кезінде модельге өлшемдер мен нақты жауап беріледі. Модель болжамы нақты жауапқа жақындауы үшін өз параметрлерін өзгертеді. Тестте алдымен тек өлшемдер бойынша болжам жасалып, кейін ол нақты жауаппен салыстырылады. Төрт тәсіл бірдей тест жолдарында бағаланады. Сыныптардың үлесі екі жиында шамалас сақталған.</p>
+    <p><strong>Кіріс пен мақсатты белгі.</strong> Кірістерде бес өлшем және өнім түрі бар, түрі үш индикатормен беріледі. Істен шығу түрін көрсететін бес өріс пен екі идентификатор кірістен алынды. Істен шығуды сипаттайтын өрісті модельге берсек, ол болжауға тиіс жауапты алдын ала көргендей болады. Бұл — дерек ағуы (data leakage).</p>
+    <details><summary>28,53, 0,88 және 10:1 сандарының айырмасы қандай?</summary>
+      <p><strong>28,53</strong> — оқыту кезінде сирек істен шығу жолына берілген салмақ (6 762 / 237). <strong>0,88</strong> — логистикалық регрессия ұпайын дабылға айналдыратын шек, ансамбльде 0,75. Шектер оқыту жиынында F1 бойынша таңдалды. <strong>10:1</strong> — тест нәтижесін бағалағанда бір өткізіп алудың он жалған дабылға тең құны. Ол шартты жағдайды көрсетеді. 0,88 ұпайын 88% ықтималдық деп түсіндіру үшін бөлек калибрлеу керек.</p>
+    </details>
+  </article>
+
+  <article id="cost">
+    <h2>Бір өткізіп алу қанша жалған дабылға тең?</h2>
+    <p>Жалған дабылға бір шартты бірлік берейік. Бір істен шығуды өткізіп алуға берілетін салмақ — <var>r</var>. Сонда бір бақылауға шаққандағы қате құны <span class="formula">(r × FN + FP) / 3 001</span> болады.</p>
+    <div class="note"><strong>Логистикалық регрессия, 10:1.</strong> 59 өткізіп алу × 10 + 60 жалған дабыл = 650 шартты бірлік. 650 / 3 001 ≈ <strong>0,217</strong>.</div>
+    <div class="lab">
+      <div class="control">
+        <label for="ratio">Өткізіп алу бағасы <var>r</var></label>
+        <output id="ratio-value" for="ratio">10:1</output>
+        <input type="range" id="ratio" min="1" max="20" step="1" value="10" aria-label="Бір өткізіп алудың жалған дабылға шаққандағы бағасы">
+      </div>
+      <div class="presets" aria-label="Дайын сценарийлер">
+        <button type="button" data-ratio="2">2:1</button>
+        <button type="button" data-ratio="10">10:1</button>
+        <button type="button" data-ratio="15">15:1</button>
+      </div>
+      <div class="barrow" data-model="no-alert"><span>Дабыл бермеу</span><div class="track" aria-hidden="true"><div class="fill"></div></div><span class="value">0,340</span></div>
+      <div class="barrow" data-model="rule"><span>Инженерлік ереже</span><div class="track" aria-hidden="true"><div class="fill"></div></div><span class="value">0,227</span></div>
+      <div class="barrow" data-model="logistic"><span>Логистикалық регрессия</span><div class="track" aria-hidden="true"><div class="fill"></div></div><span class="value">0,217</span></div>
+      <div class="barrow" data-model="ensemble"><span>Ағаштар ансамблі</span><div class="track" aria-hidden="true"><div class="fill"></div></div><span class="value">0,221</span></div>
+      <p id="winner" class="result" aria-live="polite">10:1 кезінде байқалған ең аз құн — логистикалық регрессияда.</p>
+      <p class="muted">Барлық мән бір бақылауға берілген. Бұл есепте болжамдар мен шешім шектері бекітілген, тек қате құны өзгереді.</p>
+    </div>
+    <details><summary>15:1 кезінде неге инженерлік ереженің құны аз?</summary>
+      <p>Ол 33 істен шығуды өткізіп алады, регрессия 59-ын өткізіп алады. Ережеде жалған дабыл көп, бірақ өткізіп алу қымбаттағанда аз FN маңыздырақ болады. Ереженің жалпы құны 15 × 33 + 350 = 845, регрессияныкі 15 × 59 + 60 = 945.</p>
+    </details>
+  </article>
+
+  <article id="limits">
+    <h2>Мақаланың қорытындысын қалай түсіндіресің?</h2>
+    <p><strong>Бақыланған нәтиже.</strong> Осы тестте және 10:1 сценарийінде логистикалық регрессияның құны ең аз. Ансамбль 6 жалған дабылды азайтады, бірақ қосымша 2 істен шығуды өткізіп алады. 10:1 кезінде бұл айырма құнды 2 × 10 − 6 = 14 бірлікке арттырады.</p>
+    <p><strong>Бутстрэп не үшін керек?</strong> Бір тест жиынына қандай бақылаулар түскеніне қарай нәтиже өзгеруі мүмкін. Зерттеуде тест жолдарын алмастырумен 400 рет қайта іріктейді. Әр іріктемеде екі модельге бірдей жолдар алынып, олардың F1 айырмасы есептеледі. Модельдердің өзі бекітілген күйде қалады.</p>
+    <div class="note"><strong>Айта алатын қорытынды.</strong> Ансамбль мен регрессияның F1 айырмасына арналған 95% аралық шамамен [−0,110; +0,088]. Аралық нөлді қамтиды. Демек, осы сынақ қай модельдің F1 көрсеткіші жоғары екенін сенімді анықтауға жеткіліксіз.</div>
+    <p><strong>Жұмыстың үлесі</strong> — төрт тәсілді бірдей тестте салыстырып, қате бағасы өзгергенде таңдаудың қалай ауысатынын көрсету. Дерек синтетикалық және бір рет бөлінген. Эксперимент сол сәттегі істен шығуды анықтауды бағалады. Алдын ала ескертуге қанша уақыт барын білу үшін уақыт белгісі бар өндірістік деректер қажет.</p>
+  </article>
+
+  <article id="practice">
+    <h2>Қорғауға дейін өзіңді тексер</h2>
+    <p>Алдымен жауапты дауыстап айт. Содан кейін ашып салыстыр.</p>
+    <details><summary>1 · Барлық жабдықты «қалыпты» десек, неге 96,6% дұрыс жауап шығады?</summary><p>Тесттегі 3 001 жолдың 2 899-ы қалыпты. 2 899 / 3 001 ≈ 96,6%. Бірақ модель 102 істен шығудың ешқайсын анықтамайды, recall — 0.</p></details>
+    <details><summary>2 · 43, 60 және 59 сандары нені білдіреді?</summary><p>43 — дұрыс дабыл, 60 — жалған дабыл, 59 — анықталмай қалған істен шығу. Дәлдік 43/103, қамту 43/102.</p></details>
+    <details><summary>3 · Ансамбльдің precision-ы жоғары болса, құны неге жоғары?</summary><p>Логистикалық регрессиямен салыстырғанда ансамбль 6 жалған дабылды азайтады және тағы 2 істен шығуды өткізіп алады. 10:1-де 2 × 10 − 6 = 14 бірлік қосылады.</p></details>
+    <details><summary>4 · 95% айырма аралығы нөлді қамтыса, не айтуға болады?</summary><p>Сынақ нәтижесі екі бағытқа да үйлеседі. Осы тестте регрессияның құны аз болды. Аралықтың өзі бір модельдің артықшылығын сенімді көрсетуге жеткіліксіз.</p></details>
+    <details><summary>5 · Бұл тәсілді өндіріске енгізуде алдымен нені тексерер едің?</summary><p>Нақты жабдықтың уақыт белгісі бар деректерінде сынаймын. Модельді бұрынғы деректермен оқытып, кейінгі кезеңде немесе басқа жабдықта бағалаймын. Қате құны мен тексеру мүмкіндігіне қарай шекті бөлек валидацияда таңдаймын.</p></details>
+    <div class="note amber"><strong>Бір минуттық жаттығу.</strong> Тақырыпты бір сөйлеммен айт. FP мен FN-ді түсіндір. Содан кейін 10:1 кезіндегі 650 бірлікті есептеп, қорытындының осы тестке қатысты екенін айт.</div>
+  </article>
+
+  <footer>Сандар мақаланың тәжірибе нәтижелеріне сәйкес. <a href="IHCAIS2026/reproducibility/results/final_metrics.csv">Метрикалар CSV</a> · <a href="IHCAIS2026/reproducibility/results/bootstrap_differences.csv">Бутстрэп аралықтары CSV</a> · <a href="IHCAIS2026/reproducibility/README.md">Қайта іске қосу нұсқаулығы</a></footer>
+</main>
+<script>
+  const models = [
+    {id:"no-alert", label:"Дабыл бермеу", fn:102, fp:0},
+    {id:"rule", label:"Инженерлік ереже", fn:33, fp:350},
+    {id:"logistic", label:"Логистикалық регрессия", fn:59, fp:60},
+    {id:"ensemble", label:"Ағаштар ансамблі", fn:61, fp:54}
+  ];
+  const slider = document.querySelector("#ratio");
+  const ratioValue = document.querySelector("#ratio-value");
+  const winner = document.querySelector("#winner");
+  const decimal = (value) => value.toFixed(3).replace(".", ",");
+  function showCost() {
+    const r = Number(slider.value);
+    const totals = models.map(({fn,fp}) => r*fn+fp);
+    const best = Math.min(...totals);
+    const scale = Math.max(...models.map(({fn,fp}) => Number(slider.max)*fn+fp));
+    ratioValue.value = r + ":1";
+    slider.setAttribute("aria-valuetext", r + ":1");
+    for (const [i,model] of models.entries()) {
+      const row = document.querySelector('[data-model="' + model.id + '"]');
+      row.querySelector(".fill").style.width = (totals[i] / scale * 100) + "%";
+      row.querySelector(".value").textContent = decimal(totals[i] / 3001);
+      row.classList.toggle("winner",totals[i]===best);
+    }
+    const names = models.filter((_,i)=>totals[i]===best).map(m=>m.label).join(" және ");
+    winner.textContent = r + ":1 кезінде ең аз байқалған құн — " + names + " (" + decimal(best / 3001) + ").";
+  }
+  slider.addEventListener("input",showCost);
+  for (const button of document.querySelectorAll("[data-ratio]")) {
+    button.addEventListener("click",()=>{ slider.value = button.dataset.ratio; showCost(); });
+  }
+  showCost();
+</script>
+</body>
+</html>
