@@ -21,7 +21,40 @@
   input[type=range]{accent-color:var(--green);width:100%;grid-column:1/-1}.presets{display:flex;flex-wrap:wrap;gap:.55rem;margin:.65rem 0 1rem}
   button{font:inherit;border:1px solid #48736c;border-radius:8px;background:#fff;color:#075d51;padding:.23rem .75rem;cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #ca8b39;outline-offset:3px}
   .barrow{display:grid;grid-template-columns:minmax(8rem,13rem) minmax(4rem,1fr) 5rem;align-items:center;gap:.65rem;margin:.53rem 0;font-size:.94rem}.track{height:.75rem;border-radius:2px;background:#e5eeeb;overflow:hidden}.fill{height:100%;background:#749f99;width:0;transition:width .12s}.winner .fill{background:var(--green)}.value{text-align:right;font-variant-numeric:tabular-nums}.result{font-weight:700}
+
+  .metric-lab {
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    margin: 1rem 0;
+  }
+  .metric-controls {display: flex; flex-wrap: wrap; gap: .5rem}
+  .metric-controls button[aria-pressed="true"] {color: #fff; background: var(--green)}
+  .observations {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: .5rem;
+  }
+  .observations li {
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    padding: .5rem;
+    font-size: .85rem;
+    line-height: 1.45;
+  }
+  .observations span {display: block}
+  .observations .counted {border-color: var(--green); background: var(--soft)}
+  .metric-result {border-top: 1px solid var(--line)}
+  .metric-result p {margin: .55rem 0}
+  .metric-summary {margin: 1.15rem 0}
+  .metric-summary div {padding: .6rem 0; border-bottom: 1px solid var(--line)}
+  .metric-summary dt {font-weight: 700}
+  .metric-summary dd {margin: .2rem 0 0}
   footer{color:var(--muted);font-size:.93rem;padding-top:.75rem}
+  @media (max-width: 680px) { .observations { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media(max-width:600px){.pair{grid-template-columns:1fr}.barrow{grid-template-columns:1fr 4rem}.barrow .track{order:3;grid-column:1/-1}.barrow .value{order:2}th,td{padding:.45rem;min-width:5.1rem}}
   @media print{body,header,article{background:white;color:#111}header{padding:1.2rem}header p,.course,header a{color:#333}nav,.control,.presets{display:none}article{break-inside:avoid;border:1px solid #aaa}main{padding-bottom:0}}
 </style>
@@ -30,7 +63,7 @@
 <header><div class="wrap">
   <div class="course">CSE7942onl Research Project · Бари Абылайхан</div>
   <h1>Жабдықтың істен шығуын анықтау</h1>
-  <p>Сенсор деректерін, модельдердің шешімін және қателердің құнын қарапайым мысалмен түсініп ал. Содан кейін мақаладағы нәтижені өз сөзіңмен түсіндіре аласың.</p>
+  <p>Алдымен станок пен дабылдың не екенін түсініп ал. Содан кейін 10 бақылаудан precision мен recall-ды санап, сол есепті мақаладағы дерекпен қайтала.</p>
   <div class="resources">
     <a href="AI4I%202020%20%E2%80%94%20Қазақша%20қорғау.pptx">Қазақша презентация</a>
     <a href="Модуль 4 - Финальная статья рецензирование и представление результатов/CSE7942_M4_IEEE_Article.pdf">Қорытынды мақала (IEEE)</a>
@@ -39,39 +72,77 @@
 </div></header>
 <main class="wrap">
   <nav aria-label="Бөлімдер">
-    <a href="#question">Мәселе</a><a href="#metrics">Метрикалар</a><a href="#models">Модельдер</a><a href="#cost">Қате құны</a><a href="#limits">Қорытынды</a><a href="#practice">Өзіңді тексер</a>
+    <a href="#question">Цехтағы мәселе</a><a href="#metrics">10 бақылау</a><a href="#results">Мақаладағы есеп</a><a href="#models">Модельдер</a><a href="#cost">Қате құны</a><a href="#limits">Қорытынды</a><a href="#practice">Өзіңді тексер</a>
   </nav>
 
   <article id="question">
-    <h2>Модель қандай шешім қабылдайды?</h2>
-    <p>Жабдық жұмыс істеп тұрғанда датчиктер температураны, айналу жылдамдығын, айналу моментін және құралдың тозуын өлшейді. Деректердің әр жолы — бір бақылау. Жолда нақты күйді көрсететін белгі бар: жабдық істен шықты немесе қалыпты жұмыс істеді.</p>
-    <p>Модель өлшемдерді қарап, <strong>дабыл беру</strong> немесе <strong>дабыл бермеу</strong> туралы шешім қабылдайды. Осы шешімді нақты күймен салыстырғанда дұрыс жауаптар мен қателерді санаймыз.</p>
+    <h2>Цехта қандай мәселе бар?</h2>
+    <p>Металл өңдейтін станокты елестет. Қызметкер станокты қашан тексеру керегін шешеді. Датчиктер температураны, айналу жылдамдығын, айналу моментін және құралдың қанша минут пайдаланылғанын тіркейді. <strong>Мақалада қарастырылатын шешім — осы өлшемдерге қарап тексеруге дабыл беру керек пе?</strong></p>
+    <p>AI4I 2020 — компьютерде жасалған деректер жинағы. Оның 10 000 жолының әрқайсысы — жабдықтың бір сәттегі <strong>бір бақылауы</strong>. Мысалы, бірінші жолда айналу жылдамдығы 1 551 айн/мин, айналу моменті 42,8 Н·м, құралдың пайдалану уақыты 0 минут. Сол жолдың <code>Machine failure = 0</code> белгісі жабдықтың қалыпты күйін көрсетеді.</p>
     <div class="pair">
-      <div class="tile"><strong>FP</strong><br>Жабдық қалыпты, бірақ модель дабыл берді. Бұл — жалған дабыл. Қызметкер артық тексеру жүргізеді.</div>
-      <div class="tile"><strong>FN</strong><br>Жабдық істен шықты, бірақ модель дабыл бермеді. Бұл — анықталмай қалған істен шығу. Оған кеш назар аударылуы мүмкін.</div>
+      <div class="tile"><b>Модель нені көреді?</b><br>Өлшемдер мен өнімнің түрін. Соларға қарап «дабыл бер» немесе «дабыл берме» деген жауап шығарады.</div>
+      <div class="tile"><b>Жауапты қалай тексереміз?</b><br>Деректегі нақты күймен салыстырамыз. Нақты күй 0 болса — қалыпты, 1 болса — істен шыққан.</div>
     </div>
-    <div class="note"><strong>Оқу мысалы.</strong> 100 бақылаудың үшеуінде жабдық істен шықты делік. Барлығын «қалыпты» десек, 97 жауап дұрыс болады. Үш істен шығудың үшеуі де өткізіліп алынады. Сондықтан accuracy жоғары болса да, модель дабыл беру міндетіне жарамсыз болуы мүмкін.</div>
-    <p>Мақаладағы дерек синтетикалық. AI4I 2020 жинағында 10 000 бақылау және 339 істен шығу бар. Зерттеу сұрағы — <strong>бірдей тестте ағаштар ансамблі логистикалық регрессиядан жақсы нәтиже бере ме?</strong> Тәсілдерді қате құны бойынша да салыстырамыз.</p>
+    <p><strong>Жалған дабыл</strong> қызметкерді артық тексеруге жібереді. <strong>Істен шығуды өткізіп алу</strong> кезінде қызметкерге ескерту бармайды. Мақала төрт тәсілді осы екі қатеге қарап салыстырады. Негізгі сұрақ — ағаштар ансамблі логистикалық регрессиядан жақсы нәтиже бере ме?</p>
+    <div class="note"><strong>Қорғауда бір сөйлеммен.</strong> «Мен датчик өлшемдерінен жабдықтың істен шыққанын анықтайтын төрт тәсілді бірдей деректе салыстырдым». Тәжірибеде сол сәттің күйі бағаланды. Оқиғадан қанша уақыт бұрын ескертуге болатынын тексеру үшін уақыт белгісі бар бөлек деректер қажет.</div>
   </article>
 
   <article id="metrics">
-    <h2>Төрт санды түсінсең, нәтижені түсінесің</h2>
+    <h2>Precision мен recall-ды 10 бақылаудан түсін</h2>
+    <p><strong>Оқу мысалы.</strong> Төменде нөмірленген 10 бақылау бар. Жабдық <strong>4 бақылауда істен шыққан</strong>. Модель <strong>3 рет дабыл берген</strong>, сол дабылдардың екеуі шын. Үш көрсеткіште де алдымен «қай бақылауларды санаймын?» деген сұраққа жауап бер.</p>
+    <div class="metric-lab">
+      <div class="metric-controls" role="group" aria-label="Есептеу үшін бақылауларды таңдау">
+        <button type="button" data-metric="precision" aria-pressed="true">Precision · дабылдар</button>
+        <button type="button" data-metric="recall" aria-pressed="false">Recall · істен шығулар</button>
+        <button type="button" data-metric="accuracy" aria-pressed="false">Accuracy · барлығы</button>
+      </div>
+      <ol class="observations" aria-label="Оқу мысалындағы он бақылау">
+        <li data-outcome="tn"><b>№1</b><span>Қалыпты</span><span>Дабыл жоқ</span></li>
+        <li data-outcome="tp" class="counted"><b>№2</b><span>Істен шықты</span><span>Дабыл бар</span></li>
+        <li data-outcome="tn"><b>№3</b><span>Қалыпты</span><span>Дабыл жоқ</span></li>
+        <li data-outcome="tp" class="counted"><b>№4</b><span>Істен шықты</span><span>Дабыл бар</span></li>
+        <li data-outcome="tn"><b>№5</b><span>Қалыпты</span><span>Дабыл жоқ</span></li>
+        <li data-outcome="fp" class="counted"><b>№6</b><span>Қалыпты</span><span>Дабыл бар</span></li>
+        <li data-outcome="fn"><b>№7</b><span>Істен шықты</span><span>Дабыл жоқ</span></li>
+        <li data-outcome="tn"><b>№8</b><span>Қалыпты</span><span>Дабыл жоқ</span></li>
+        <li data-outcome="fn"><b>№9</b><span>Істен шықты</span><span>Дабыл жоқ</span></li>
+        <li data-outcome="tn"><b>№10</b><span>Қалыпты</span><span>Дабыл жоқ</span></li>
+      </ol>
+      <div class="metric-result" aria-live="polite">
+        <p id="metric-question"><strong>Дабыл берілгендердің қаншасы шын?</strong></p>
+        <p id="metric-calculation" class="formula">2 / 3 ≈ 66,7%</p>
+        <p id="metric-explanation">Дабыл берілген бақылаулар — №2, №4 және №6. Шын дабылдар — №2 және №4.</p>
+      </div>
+    </div>
+    <dl class="metric-summary">
+      <div><dt>Precision · дабылдың дәлдігі</dt><dd>Түскен <strong>3 дабылдың</strong> қаншасы шын? 2 / 3 ≈ 66,7%. Бұл көрсеткіш дабылға қаншалықты сенуге болатынын сипаттайды.</dd></div>
+      <div><dt>Recall · істен шығуды қамту</dt><dd>Нақты <strong>4 істен шығудың</strong> қаншасын таптық? 2 / 4 = 50%. Бұл көрсеткіш істен шығулардың қаншасы байқалғанын сипаттайды.</dd></div>
+      <div><dt>Accuracy · жалпы дұрыстық</dt><dd><strong>10 бақылаудың бәрінде</strong> қанша жауап дұрыс? 2 шын дабыл + 5 қалыпты деп дұрыс танылған бақылау = 7. Нәтиже — 7 / 10 = 70%.</dd></div>
+    </dl>
+    <details><summary>№5-ке жалған дабыл қосылса, не өзгереді?</summary>
+      <p>Енді 4 дабыл бар, шын дабыл саны сол 2 күйінде. Precision 2 / 3-тен 2 / 4-ке төмендейді. Нақты 4 істен шығудың екеуі әлі де анықталғандықтан, recall 50% болып қалады.</p>
+    </details>
+  </article>
+
+  <article id="results">
+    <h2>Дәл осы есепті мақаладағы сандармен жаса</h2>
+    <p>Алдыңғы 10 бақылау ойдан алынған оқу мысалы еді. Төмендегі кесте — мақаладағы логистикалық регрессияның <strong>3 001 тест бақылауындағы</strong> нақты есептелген нәтижесі.</p>
     <div class="scroll"><table>
-      <caption>Салмақталған логистикалық регрессияның 3 001 тест бақылауындағы нәтижесі</caption>
+      <caption>Нақты күйді модельдің дабылымен салыстыру</caption>
       <thead><tr><th scope="col">Нақты күй</th><th scope="col">Дабыл берді</th><th scope="col">Дабыл бермеді</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Істен шықты</th><td><strong>43 TP</strong> · дұрыс анықтады</td><td><strong>59 FN</strong> · өткізіп алды</td></tr>
-        <tr><th scope="row">Қалыпты</th><td><strong>60 FP</strong> · жалған дабыл</td><td><strong>2 839 TN</strong> · дұрыс дабыл бермеді</td></tr>
+        <tr><th scope="row">Істен шықты</th><td><strong>43 TP</strong> · шын дабыл</td><td><strong>59 FN</strong> · өткізіп алды</td></tr>
+        <tr><th scope="row">Қалыпты</th><td><strong>60 FP</strong> · жалған дабыл</td><td><strong>2 839 TN</strong> · қалыпты екенін дұрыс тапты</td></tr>
       </tbody>
     </table></div>
-    <ul>
-      <li><strong>Дәлдік (precision).</strong> Барлық 103 дабылдың қаншасы шын? 43 / (43 + 60) ≈ <strong>41,7%</strong>.</li>
-      <li><strong>Қамту (recall).</strong> Барлық 102 істен шығудың қаншасы табылды? 43 / (43 + 59) ≈ <strong>42,2%</strong>.</li>
-      <li><strong>F1.</strong> Precision мен recall-ды бір санға біріктіреді, екеуінің де жоғары болғанын қалайды. Формуласы — 2 × precision × recall / (precision + recall). Регрессияда ≈ 0,420.</li>
-      <li><strong>AP (average precision).</strong> Әртүрлі шешім шектеріндегі precision мен recall нәтижесін жинақтайтын көрсеткіш. Жабдық істен шыққан жолдарды модель тізімнің басына қаншалықты жақсы шығарады деген сұраққа жауап береді. Регрессияда 0,425, ансамбльде 0,357.</li>
-    </ul>
-    <details><summary>Өзіңді тексер · 60 жалған дабыл precision-ға ма, recall-ға ма тікелей әсер етеді?</summary>
-      <p>Precision-ға. 60 саны 43 / (43 + 60) бөлімінде тұр. Тесттегі 102 істен шығудың табылған үлесі 43 / (43 + 59), ол есепке жалған дабылдар кірмейді.</p>
+    <div class="note">
+      <strong>Дабылдар бағанын оқы</strong> → precision = 43 / (43 + 60) = 43 / 103 ≈ <strong>41,7%</strong>.<br>
+      <strong>«Істен шықты» жолын оқы</strong> → recall = 43 / (43 + 59) = 43 / 102 ≈ <strong>42,2%</strong>.
+    </div>
+    <p>Тесттегі 3 001 бақылаудың 2 899-ы қалыпты. Дабыл бермейтін тәсіл бәрін «қалыпты» деп белгілейді. Содан <strong>accuracy = 2 899 / 3 001 ≈ 96,6%</strong> шығады, ал анықталған істен шығу саны <strong>0 / 102</strong>. Бұл мысалда жалпы дұрыс жауаптардың жоғары үлесін қалыпты бақылаулар беріп тұр.</p>
+    <details><summary>F1 және AP не үшін керек?</summary>
+      <p><strong>F1</strong> бір дабыл шегіндегі precision мен recall-ды бір санға біріктіреді. Екеуінің бірі төмен болса, F1 де азаяды. Оқу мысалында 2 шын дабыл, 1 жалған дабыл және 2 өткізіп алу бар. Формулаға қойсақ, 2 × TP / (2 × TP + FP + FN) = 4 / 7 ≈ 0,571. Мақаладағы регрессия үшін F1 ≈ 0,420.</p>
+      <p><strong>AP</strong> модель бақылауларды ұпайымен реттегенде, шын істен шығулар тізімнің бас жағына қаншалықты жиі түсетінін бағалайды. Мысалы, төрт бақылаудың шын істен шыққан екеуі тізімде 1-ші және 3-ші тұрса, әрқайсысына жеткен сәттегі дәлдік 1/1 және 2/3. Екі дәлдіктің ортасын алсақ, AP = (1 + 2/3) / 2 ≈ 0,833. Мақалада регрессияның AP-і 0,425, ансамбльдікі 0,357.</p>
     </details>
   </article>
 
@@ -81,8 +152,11 @@
       <li><strong>Дабыл бермеу.</strong> Әр жолға «қалыпты» деген жауап береді. Бұл — салыстыруға арналған бастапқы деңгей.</li>
       <li><strong>Инженерлік ереже.</strong> Құрал кемінде 200 минут қолданылса немесе айналу моменті 55 Н·м-ден кем болмаса, дабыл береді.</li>
       <li><strong>Салмақталған логистикалық регрессия.</strong> Әр өлшемге коэффициент береді, оларды қосып бағалау ұпайын есептейді. Ұпай шекке жетсе, дабыл береді. Осылайша сандық ұпай екі сыныптың біріне айналады.</li>
-      <li><strong>55 шағын шешім ағашының ансамблі.</strong> Әр ағаш бір өлшем бойынша бір ғана бөлу жасайды. Ағаштар алдыңғы болжамдардың қателерін түзету үшін кезекпен қосылады, нәтижелері жинақталады.</li>
+      <li><strong>55 шағын шешім ағашының ансамблі.</strong> Әр ағаш бір өлшем бойынша бір ғана бөлу жасайды. Мысалы, «айналу моменті белгілі шектен жоғары ма?» деген бір сұрақ қоя алады. Ағаштар алдыңғы болжамдардың қателерін түзету үшін кезекпен қосылады, нәтижелері жинақталады.</li>
     </ol>
+    <details><summary>Ұпай мен дабыл шегі қалай жұмыс істейді?</summary>
+      <p>Мысалы, бақылаулардың ұпайы 0,92, 0,83 және 0,60 болсын. Шек 0,88 болса, тек бірінші бақылауға дабыл беріледі. Шекті 0,75-ке түсірсек, алғашқы екеуіне дабыл беріледі. Осы мысал шектің не істейтінін көрсетеді. Мақалада регрессия мен ансамбльдің шектері өз оқыту деректерінде жеке таңдалған.</p>
+    </details>
     <p><strong>Оқыту — 6 999 жол, тест — 3 001 жол.</strong> Оқыту кезінде модельге өлшемдер мен нақты жауап беріледі. Модель болжамы нақты жауапқа жақындауы үшін өз параметрлерін өзгертеді. Тестте алдымен тек өлшемдер бойынша болжам жасалып, кейін ол нақты жауаппен салыстырылады. Төрт тәсіл бірдей тест жолдарында бағаланады. Сыныптардың үлесі екі жиында шамалас сақталған.</p>
     <p><strong>Кіріс пен мақсатты белгі.</strong> Кірістерде бес өлшем және өнім түрі бар, түрі үш индикатормен беріледі. Істен шығу түрін көрсететін бес өріс пен екі идентификатор кірістен алынды. Істен шығуды сипаттайтын өрісті модельге берсек, ол болжауға тиіс жауапты алдын ала көргендей болады. Бұл — дерек ағуы (data leakage).</p>
     <details><summary>28,53, 0,88 және 10:1 сандарының айырмасы қандай?</summary>
@@ -128,6 +202,9 @@
   <article id="practice">
     <h2>Қорғауға дейін өзіңді тексер</h2>
     <p>Алдымен жауапты дауыстап айт. Содан кейін ашып салыстыр.</p>
+    <details><summary>Нақты 4 істен шығудың 2-еуі табылды, ал 3 дабылдың 2-еуі шын. Қай бөлшек қай көрсеткіш?</summary>
+      <p>Шын дабылдар / барлық дабылдар = 2 / 3 → precision. Табылған істен шығулар / барлық істен шығулар = 2 / 4 → recall. Алым бірдей. Айырмашылық — қай топты бөлімге алатынымызда.</p>
+    </details>
     <details><summary>1 · Барлық жабдықты «қалыпты» десек, неге 96,6% дұрыс жауап шығады?</summary><p>Тесттегі 3 001 жолдың 2 899-ы қалыпты. 2 899 / 3 001 ≈ 96,6%. Бірақ модель 102 істен шығудың ешқайсын анықтамайды, recall — 0.</p></details>
     <details><summary>2 · 43, 60 және 59 сандары нені білдіреді?</summary><p>43 — дұрыс дабыл, 60 — жалған дабыл, 59 — анықталмай қалған істен шығу. Дәлдік 43/103, қамту 43/102.</p></details>
     <details><summary>3 · Ансамбльдің precision-ы жоғары болса, құны неге жоғары?</summary><p>Логистикалық регрессиямен салыстырғанда ансамбль 6 жалған дабылды азайтады және тағы 2 істен шығуды өткізіп алады. 10:1-де 2 × 10 − 6 = 14 бірлік қосылады.</p></details>
@@ -139,6 +216,54 @@
   <footer>Сандар мақаланың тәжірибе нәтижелеріне сәйкес. <a href="IHCAIS2026/reproducibility/results/final_metrics.csv">Метрикалар CSV</a> · <a href="IHCAIS2026/reproducibility/results/bootstrap_differences.csv">Бутстрэп аралықтары CSV</a> · <a href="IHCAIS2026/reproducibility/README.md">Қайта іске қосу нұсқаулығы</a></footer>
 </main>
 <script>
+  const observations = [...document.querySelectorAll(".observations li")];
+  const metricButtons = document.querySelectorAll("[data-metric]");
+  const metricQuestion = document.querySelector("#metric-question strong");
+  const metricCalculation = document.querySelector("#metric-calculation");
+  const metricExplanation = document.querySelector("#metric-explanation");
+
+  const groups = {
+    precision: {
+      question: "Дабыл берілгендердің қаншасы шын?",
+      denominator: ["tp", "fp"],
+      numerator: ["tp"],
+      explanation: "Дабыл берілген бақылаулар — №2, №4 және №6. Шын дабылдар — №2 және №4."
+    },
+    recall: {
+      question: "Нақты істен шығулардың қаншасы анықталды?",
+      denominator: ["tp", "fn"],
+      numerator: ["tp"],
+      explanation: "Нақты істен шығулар — №2, №4, №7 және №9. Модель №2 мен №4-ті анықтады."
+    },
+    accuracy: {
+      question: "Барлық бақылаудың қаншасында жауап дұрыс?",
+      denominator: ["tp", "fp", "fn", "tn"],
+      numerator: ["tp", "tn"],
+      explanation: "Барлық 10 бақылау есепке кіреді. 2 шын дабыл және 5 қалыпты бақылау дұрыс анықталды."
+    }
+  };
+
+  function showMetric(metric) {
+    const group = groups[metric];
+    const counted = observations.filter(row => group.denominator.includes(row.dataset.outcome));
+    const correct = counted.filter(row => group.numerator.includes(row.dataset.outcome));
+    const percent = (100 * correct.length / counted.length).toFixed(1).replace(/\.0$/, "").replace(".", ",");
+    metricQuestion.textContent = group.question;
+    metricCalculation.textContent = correct.length + " / " + counted.length + " " +
+      (metric === "precision" ? "≈" : "=") + " " + percent + "%";
+    metricExplanation.textContent = group.explanation;
+    for (const row of observations) {
+      row.classList.toggle("counted", counted.includes(row));
+    }
+    for (const button of metricButtons) {
+      button.setAttribute("aria-pressed", String(button.dataset.metric === metric));
+    }
+  }
+
+  for (const button of metricButtons) {
+    button.addEventListener("click", () => showMetric(button.dataset.metric));
+  }
+
   const models = [
     {id:"no-alert", label:"Дабыл бермеу", fn:102, fp:0},
     {id:"rule", label:"Инженерлік ереже", fn:33, fp:350},
